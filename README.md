@@ -53,7 +53,9 @@
 
 ## 本地预览
 
-需要 Node.js 20.17 或更高版本。
+日常修改、分支、预览、检查和提交的完整步骤见 [开发与调试说明](CONTRIBUTING.md)。
+
+需要 Node.js 22 或更高版本。
 
 ~~~bash
 npx --yes mint@4.2.1141 dev

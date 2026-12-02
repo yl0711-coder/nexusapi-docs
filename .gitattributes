@@ -1,0 +1,8 @@
+# 所有文本文件统一用 LF 换行，避免 Windows 检出为 CRLF 后检查失败
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
