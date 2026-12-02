@@ -9,7 +9,7 @@ Magpie runs a local gateway (`127.0.0.1:3425`) on your computer. Claude Code and
 
 ## 1. Install Magpie
 
-Open the [Magpie website](https://usemagpie.ai) and download the installer for your system. macOS, Windows and Linux are supported. On macOS and Linux, you can also install from the terminal:
+Open the [Magpie website](https://usemagpie.ai) and download the installer for your system. macOS, Windows and Linux are supported. **On Windows, use the installer and do not run the command below.** On macOS and Linux, you can also install from the terminal:
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -32,7 +32,7 @@ The OpenAI-compatible URL ends at `/v1`, and the Anthropic-compatible URL is the
 
 **Claude models require the Anthropic-compatible URL.** If you enter only the OpenAI URL, Claude Code requests are converted to OpenAI format, so the cache rarely hits, costs run higher and errors are more likely. With both URLs entered, Claude Code uses the Anthropic URL and Codex uses the OpenAI URL.
 
-The key is stored on your computer in `~/.config/magpie/providers.json`, readable only by your current user account. Do not send this file to others or commit it to a code repository.
+The key is stored in `~/.config/magpie/providers.json` (Windows: `C:\Users\<you>\.config\magpie\providers.json`), readable only by your current user account. Do not send this file to others or commit it to a code repository.
 
 ## 3. Choose models for each agent
 

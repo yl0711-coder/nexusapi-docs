@@ -29,7 +29,9 @@ description: "在 WorkBuddy 设置里添加自定义模型，填地址、Key 和
 
 模型名称填模型 ID，不是网页上的显示名称。如果有工具调用、图片输入等勾选项，按模型能力勾选，不确定就先只勾工具调用。填完点保存，再在模型选择器里选中刚添加的模型。已经添加过其他模型的，不要删除原有条目。
 
-配置和 Key 只保存在本机 WorkBuddy 的 `models.json` 里，不要把这个文件发给别人。
+配置和 Key 只保存在本机的 `models.json` 里：`~/.workbuddy/models.json`（Windows 为 `%USERPROFILE%\.workbuddy\models.json`）。不要把这个文件发给别人。
+
+这个文件的顶层是数组，和 CodeBuddy 的 `models.json`（顶层是 `{"models": [...]}`）结构不同，两边的示例不要互相复制。
 
 ## 4. 发消息验证
 

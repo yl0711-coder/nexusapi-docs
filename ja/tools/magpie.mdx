@@ -9,7 +9,7 @@ Magpieはローカルでゲートウェイ（`127.0.0.1:3425`）を動かし、C
 
 ## 1. Magpieをインストール
 
-[Magpie公式サイト](https://usemagpie.ai)でOSに合ったインストーラーをダウンロードします。macOS、Windows、Linuxに対応しています。macOSとLinuxはターミナルからもインストールできます：
+[Magpie公式サイト](https://usemagpie.ai)でOSに合ったインストーラーをダウンロードします。macOS、Windows、Linuxに対応しています。**Windowsはインストーラーでインストールし、下のコマンドは実行しないでください。** macOSとLinuxはターミナルからもインストールできます：
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -32,7 +32,7 @@ OpenAI互換アドレスは `/v1` まで、Anthropic互換アドレスはルー�
 
 **Claudeモデルを使う場合は、Anthropic互換アドレスの入力が必須です。** OpenAIアドレスだけの場合、Claude CodeのリクエストはOpenAI形式に変換され、キャッシュがほとんどヒットせず料金が高くなり、エラーも起きやすくなります。両方入力すると、Claude CodeはAnthropicアドレス、CodexはOpenAIアドレスを使います。
 
-キーはローカルの `~/.config/magpie/providers.json` に保存され、現在のPCユーザーだけが読み取れます。このファイルを他人に送ったり、コードリポジトリにコミットしたりしないでください。
+キーは `~/.config/magpie/providers.json`（Windowsは `C:\Users\<ユーザー名>\.config\magpie\providers.json`）に保存され、現在のPCユーザーだけが読み取れます。このファイルを他人に送ったり、コードリポジトリにコミットしたりしないでください。
 
 ## 3. Agentにモデルを選ぶ
 

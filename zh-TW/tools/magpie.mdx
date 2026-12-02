@@ -9,7 +9,7 @@ Magpie 在本機執行一個閘道（`127.0.0.1:3425`），Claude Code、Codex �
 
 ## 1. 安裝 Magpie
 
-開啟 [Magpie 官網](https://usemagpie.ai)，按系統下載安裝檔，支援 macOS、Windows 和 Linux。macOS 和 Linux 也可以在終端機安裝：
+開啟 [Magpie 官網](https://usemagpie.ai)，按系統下載安裝檔，支援 macOS、Windows 和 Linux。**Windows 請用安裝檔安裝，不要執行下面的指令**；macOS 和 Linux 也可以在終端機安裝：
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -32,7 +32,7 @@ OpenAI 相容位址填到 `/v1` 為止，Anthropic 相容位址填根位址，�
 
 **使用 Claude 模型時，必須填 Anthropic 相容位址。** 只填 OpenAI 位址時，Claude Code 的請求會被轉成 OpenAI 格式，快取很難命中、費用偏高，也容易出錯。兩個位址都填後，Claude Code 走 Anthropic 位址，Codex 走 OpenAI 位址。
 
-金鑰儲存在本機 `~/.config/magpie/providers.json`，只有目前電腦帳戶可讀。不要把這個檔案傳給別人，也不要提交到程式碼儲存庫。
+金鑰儲存在 `~/.config/magpie/providers.json`（Windows 為 `C:\Users\<你>\.config\magpie\providers.json`），只有目前電腦帳戶可讀。不要把這個檔案傳給別人，也不要提交到程式碼儲存庫。
 
 ## 3. 為 Agent 選模型
 

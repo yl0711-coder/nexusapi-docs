@@ -9,7 +9,7 @@ Magpie chạy một cổng (gateway) trên máy (`127.0.0.1:3425`). Yêu cầu c
 
 ## 1. Cài Magpie
 
-Mở [trang chính thức Magpie](https://usemagpie.ai), tải bộ cài theo hệ điều hành; hỗ trợ macOS, Windows và Linux. Trên macOS và Linux cũng có thể cài bằng terminal:
+Mở [trang chính thức Magpie](https://usemagpie.ai), tải bộ cài theo hệ điều hành; hỗ trợ macOS, Windows và Linux. **Trên Windows, hãy dùng bộ cài và không chạy lệnh bên dưới.** Trên macOS và Linux cũng có thể cài bằng terminal:
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -32,7 +32,7 @@ Sau khi cài, Magpie chạy thường trực trên thanh menu hoặc khay hệ t
 
 **Khi dùng mô hình Claude, bắt buộc điền địa chỉ tương thích Anthropic.** Nếu chỉ điền địa chỉ OpenAI, yêu cầu của Claude Code sẽ bị chuyển sang định dạng OpenAI: bộ nhớ đệm (cache) rất khó trúng, chi phí cao hơn và dễ báo lỗi. Điền cả hai địa chỉ thì Claude Code dùng địa chỉ Anthropic, Codex dùng địa chỉ OpenAI.
 
-Khóa được lưu trên máy tại `~/.config/magpie/providers.json`, chỉ tài khoản người dùng hiện tại trên máy đọc được. Không gửi file này cho người khác, cũng không đưa vào kho mã.
+Khóa được lưu tại `~/.config/magpie/providers.json` (Windows: `C:\Users\<bạn>\.config\magpie\providers.json`), chỉ tài khoản người dùng hiện tại trên máy đọc được. Không gửi file này cho người khác, cũng không đưa vào kho mã.
 
 ## 3. Chọn mô hình cho Agent
 

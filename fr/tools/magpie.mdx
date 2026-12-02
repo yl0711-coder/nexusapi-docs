@@ -9,7 +9,7 @@ Magpie exécute une passerelle locale (`127.0.0.1:3425`) : les requêtes de Clau
 
 ## 1. Installer Magpie
 
-Ouvrez le [site officiel de Magpie](https://usemagpie.ai) et téléchargez le programme d'installation de votre système : macOS, Windows et Linux sont pris en charge. Sous macOS et Linux, vous pouvez aussi installer depuis le terminal :
+Ouvrez le [site officiel de Magpie](https://usemagpie.ai) et téléchargez le programme d'installation de votre système : macOS, Windows et Linux sont pris en charge. **Sous Windows, utilisez le programme d'installation et ne lancez pas la commande ci-dessous.** Sous macOS et Linux, vous pouvez aussi installer depuis le terminal :
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -32,7 +32,7 @@ L'adresse compatible OpenAI s'arrête à `/v1` et l'adresse compatible Anthropic
 
 **Avec un modèle Claude, l'adresse compatible Anthropic est obligatoire.** Si seule l'adresse OpenAI est renseignée, les requêtes de Claude Code sont converties au format OpenAI : le cache est rarement utilisé, le coût augmente et les erreurs sont plus fréquentes. Avec les deux adresses, Claude Code utilise l'adresse Anthropic et Codex l'adresse OpenAI.
 
-La clé est enregistrée localement dans `~/.config/magpie/providers.json`, lisible uniquement par le compte utilisateur actuel de l'ordinateur. N'envoyez pas ce fichier à d'autres personnes et ne le validez pas dans un dépôt de code.
+La clé est enregistrée localement dans `~/.config/magpie/providers.json` (sous Windows : `C:\Users\<vous>\.config\magpie\providers.json`), lisible uniquement par le compte utilisateur actuel de l'ordinateur. N'envoyez pas ce fichier à d'autres personnes et ne le validez pas dans un dépôt de code.
 
 ## 3. Choisir le modèle de chaque Agent
 

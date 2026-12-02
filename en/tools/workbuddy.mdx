@@ -29,7 +29,9 @@ Click your **avatar** (头像) at the bottom left, go to **Settings** (设置) �
 
 Enter the model ID as the model name, not the display name on the website. If there are options such as tool calling or image input, check them according to the model's capabilities; if unsure, check only tool calling at first. Click Save, then select the new model in the model selector. If you have added other models before, do not delete the existing entries.
 
-The settings and key are stored only on your computer in WorkBuddy's `models.json`. Do not send this file to others.
+The settings and key are stored only on your computer in `models.json`: `~/.workbuddy/models.json` (Windows: `%USERPROFILE%\.workbuddy\models.json`). Do not send this file to others.
+
+The file is a top-level array, which differs from CodeBuddy's `models.json` (an object with `{"models": [...]}`). Do not copy examples between the two.
 
 ## 4. Send a test message
 
