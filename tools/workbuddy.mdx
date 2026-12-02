@@ -1,0 +1,55 @@
+---
+title: "WorkBuddy 安装与配置"
+description: "在 WorkBuddy 设置里添加自定义模型，填地址、Key 和模型名称，再发消息测试。"
+---
+
+**本页在 WorkBuddy 桌面客户端里添加 NexusAPI 自定义模型。** WorkBuddy 自定义模型走 OpenAI 兼容接口。WorkBuddy 自己的账号和 NexusAPI Key 是两套东西，不要混填。
+
+## 1. 准备 Key 和模型
+
+先[创建 Key](/guide/api-key)，再按 Key 的分组，在[模型推荐协议](/developer/model-protocols)里复制推荐 Chat Completions 的模型名称，例如 DeepSeek、GLM、Kimi、Qwen。GPT 模型同样只选推荐 Chat Completions 的；推荐 Responses 的模型不要在这里用。
+
+**WorkBuddy 自定义模型只支持 OpenAI 格式，不建议在这里使用 Claude 模型。** Claude 模型走 OpenAI 格式时缓存很难命中，同样的对话费用会明显偏高。要用 Claude，请改用 [Claude Code](/tools/claude-code)。
+
+## 2. 安装 WorkBuddy
+
+打开 [WorkBuddy 官网](https://www.workbuddy.cn)，下载对应系统的安装包并安装。打开客户端，按向导完成初始化。已经装过的，确认主界面能正常打开再继续。
+
+## 3. 添加自定义模型
+
+点左下角 **头像**，进入 **设置** → **模型**，再点 **添加模型**。也可以点对话框下方的模型选择器，在列表底部选 **配置自定义模型**。提供商选 **自定义 / Custom**，按下表填写：
+
+| 字段 | 填什么 |
+| --- | --- |
+| 接口地址 / URL | `https://nexusapi.link/v1` |
+| API Key | 自己的完整 NexusAPI Key |
+| 模型名称 | 第 1 步复制的模型名称 |
+
+**接口地址填到 `/v1` 即可**，WorkBuddy 默认会自动补全 `/chat/completions`。不要打开高级配置里的 **自定义协议** 开关：打开后会原样使用你填的地址，不再补全，只填 `/v1` 会调用失败。
+
+模型名称填模型 ID，不是网页上的显示名称。如果有工具调用、图片输入等勾选项，按模型能力勾选，不确定就先只勾工具调用。填完点保存，再在模型选择器里选中刚添加的模型。已经添加过其他模型的，不要删除原有条目。
+
+配置和 Key 只保存在本机 WorkBuddy 的 `models.json` 里，不要把这个文件发给别人。
+
+## 4. 发消息验证
+
+新建对话，发送“请只回复：连接成功，不要修改文件”。收到完整回复，再到[使用日志](https://nexusapi.link/usage-logs/common)确认本次模型和分组。测试会消耗少量额度。
+
+## 5. 常见卡点
+
+- **模型显示为灰色、选不了：** 配置没填完整，补齐地址、Key 和模型名称再保存。
+- **提示找不到接口：** 检查是否打开了 **自定义协议** 开关；关掉它，地址只填到 `/v1`。
+- **提示 401 或认证失败：** Key 不完整、带空格或已停用，重新复制完整 Key。
+- **提示模型不存在：** 模型名称要填模型 ID；也可能是这把 Key 的分组没有该模型，按当前分组重新复制。
+
+其他报错先看[报错处理](/faq/common-errors)；仍解决不了，把模型设置截图发给客服，遮盖 Key。官方说明：[WorkBuddy 模型配置](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model)。按钮名称可能随版本变化。
+
+<span id="switch-back"></span>
+
+## 更换模型或切回原服务
+
+- **换模型：** 在设置的 **模型** 页编辑这个自定义模型，改模型名称后保存。新模型必须在当前 Key 分组中可用，参见[换模型步骤](/billing/models-pricing#change-model)。
+- **切回原服务：** 在模型选择器里改选 WorkBuddy 自带的模型；不再使用 NexusAPI 时，在 **模型** 页删除这个自定义模型。
+- **换 Key：** 编辑这个自定义模型，替换 API Key 后保存，再用新对话验证。
+
+需要换[模型](/billing/models-pricing#change-model)或[分组、Key](/guide/api-key#change-key)？设置没生效，可按[现象检查](/faq/self-check#setup-not-applied)。

@@ -1,0 +1,88 @@
+---
+title: "Installer et configurer Magpie"
+description: "Ajoutez NexusAPI comme fournisseur personnalisé, renseignez les deux adresses, puis choisissez le modèle de Claude Code ou Codex."
+---
+
+**Magpie gère seulement la configuration : il ne remplace ni Claude Code ni Codex.** Suivez d'abord le guide [Claude Code](/fr/tools/claude-code) ou [Codex CLI](/fr/tools/codex-cli), seulement l'étape d'installation, puis revenez ici. S'ils sont déjà installés, continuez directement : inutile de modifier aussi leurs fichiers de configuration manuellement.
+
+Magpie exécute une passerelle locale (`127.0.0.1:3425`) : les requêtes de Claude Code et Codex passent par elle vers le service que vous avez choisi.
+
+## 1. Installer Magpie
+
+Ouvrez le [site officiel de Magpie](https://usemagpie.ai) et téléchargez le programme d'installation de votre système : macOS, Windows et Linux sont pris en charge. Sous macOS et Linux, vous pouvez aussi installer depuis le terminal :
+
+```bash
+curl -fsSL https://usemagpie.ai/install.sh | sh
+```
+
+Une fois installé, Magpie reste dans la barre des menus ou la zone de notification. Fermer la fenêtre ne le quitte pas ; si vous quittez complètement Magpie, la passerelle s'arrête aussi et Claude Code et Codex ne peuvent plus se connecter.
+
+## 2. Ajouter un fournisseur personnalisé
+
+[Créez d'abord une clé](/fr/guide/api-key). Ouvrez Magpie, allez dans la page **Fournisseurs** (供应商), cliquez sur **＋ Ajouter un fournisseur** (＋ 添加供应商) et choisissez **Personnalisé** (自定义). Remplissez selon le tableau ci-dessous, en renseignant les deux adresses :
+
+| Champ | Valeur |
+| --- | --- |
+| Nom | NexusAPI |
+| Adresse compatible OpenAI | `https://nexusapi.link/v1` |
+| Adresse compatible Anthropic | `https://nexusapi.link` |
+| Clé | Votre clé NexusAPI complète |
+
+L'adresse compatible OpenAI s'arrête à `/v1` et l'adresse compatible Anthropic est l'adresse racine ; n'ajoutez ni `/chat/completions` ni `/v1/messages`.
+
+**Avec un modèle Claude, l'adresse compatible Anthropic est obligatoire.** Si seule l'adresse OpenAI est renseignée, les requêtes de Claude Code sont converties au format OpenAI : le cache est rarement utilisé, le coût augmente et les erreurs sont plus fréquentes. Avec les deux adresses, Claude Code utilise l'adresse Anthropic et Codex l'adresse OpenAI.
+
+La clé est enregistrée localement dans `~/.config/magpie/providers.json`, lisible uniquement par le compte utilisateur actuel de l'ordinateur. N'envoyez pas ce fichier à d'autres personnes et ne le validez pas dans un dépôt de code.
+
+## 3. Choisir le modèle de chaque Agent
+
+Dans la [Place des modèles](https://nexusapi.link/pricing), sélectionnez le groupe de la clé actuelle et copiez le nom du modèle selon l'Agent :
+
+| Agent | Modèle à choisir |
+| --- | --- |
+| Claude Code | Un modèle Claude du groupe actuel |
+| Codex | Un modèle GPT recommandé pour Responses dans les [protocoles des modèles](/fr/developer/model-protocols) ; tous les groupes GPT ne prennent pas en charge Codex |
+
+Pour Claude Code, choisissez un modèle Claude. Choisir un modèle GPT ou un autre modèle oblige Magpie à convertir entre protocoles, ce qui peut provoquer des erreurs. En cas d'erreur, revenez d'abord à un modèle Claude, puis envoyez une capture de l'erreur au support.
+
+Allez dans la page **Agent**, cliquez sur le modèle de la ligne Claude Code ou Codex et choisissez le modèle correspondant sous NexusAPI ; s'il ne figure pas dans la liste, saisissez directement le nom copié. Magpie écrit alors le modèle dans le fichier de configuration propre à cet Agent, en ne modifiant que les éléments nécessaires : les commentaires et autres réglages existants sont conservés.
+
+Les sessions déjà ouvertes gardent l'ancien modèle. Ouvrez une nouvelle session ; avec Codex, redémarrez aussi l'application Codex et les sessions `codex` déjà ouvertes.
+
+## 4. Démarrer et tester
+
+Lancez l'outil correspondant dans le terminal :
+
+<Tabs>
+<Tab title="Claude Code">
+```bash
+claude
+```
+</Tab>
+<Tab title="Codex">
+```bash
+codex
+```
+</Tab>
+</Tabs>
+
+Envoyez « Réponds seulement : connexion réussie. Ne modifie aucun fichier. » Après une réponse complète, vérifiez le modèle et le groupe de cet appel dans les [journaux](https://nexusapi.link/usage-logs/common). La page **Utilisation** (用量) de Magpie n'est qu'indicative : les journaux NexusAPI font foi. Le test consomme un peu de crédit.
+
+## 5. Blocages courants
+
+- **Modèle introuvable :** saisissez directement le nom copié dans la page **Agent**. En cas d'erreur d'appel, vérifiez que l'adresse ne contient pas de chemin en trop (seulement jusqu'à `/v1` ou l'adresse racine) et que le groupe de la clé propose ce modèle.
+- **L'ancien service est toujours appelé :** la ligne n'utilise pas un modèle NexusAPI, ou aucune nouvelle session n'a été ouverte après le changement.
+- **Passerelle injoignable :** Magpie n'est pas lancé, ou un logiciel proxy intercepte `127.0.0.1:3425`. Ajoutez l'adresse locale aux règles de connexion directe du proxy.
+- **Erreur 401 :** clé incomplète, avec des espaces ou désactivée. Modifiez le fournisseur et collez de nouveau la clé complète.
+
+Pour les autres erreurs, consultez d'abord les [erreurs API courantes](/fr/faq/common-errors) ; si le problème persiste, envoyez une capture au support en masquant la clé. Documentation officielle : [démarrage rapide de Magpie](https://usemagpie.ai/docs/start). Les libellés des boutons peuvent varier selon la version.
+
+<span id="switch-back"></span>
+
+## Changer de modèle ou revenir au service précédent
+
+- **Changer de modèle :** dans la page **Agent**, choisissez à nouveau le modèle de cette ligne, puis ouvrez une nouvelle session. Le modèle doit être disponible dans le groupe de la clé ; voir [changer de modèle](/fr/billing/models-pricing#change-model).
+- **Revenir au service précédent :** dans la page **Agent**, choisissez pour cette ligne le modèle intégré de l'Agent ; Magpie restaure sa configuration d'origine. Redémarrez ensuite l'outil et vérifiez avec une nouvelle session.
+- **Changer de clé ou de groupe :** modifiez le fournisseur NexusAPI, collez la nouvelle clé et enregistrez, puis choisissez à nouveau le modèle comme ci-dessus.
+
+Pour changer de [modèle](/fr/billing/models-pricing#change-model) ou de [groupe/clé](/fr/guide/api-key#change-key), suivez les étapes dédiées. Configuration sans effet ? Consultez les [symptômes](/fr/faq/self-check#setup-not-applied).

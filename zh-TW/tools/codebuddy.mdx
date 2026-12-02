@@ -1,0 +1,113 @@
+---
+title: "CodeBuddy 安裝與設定"
+description: "在 CodeBuddy IDE 或命令列新增自訂模型，填完整介面位址和 Key，再傳訊息測試。"
+---
+
+**本頁在 CodeBuddy 裡新增 NexusAPI 自訂模型。** CodeBuddy 有 IDE 和命令列（CodeBuddy Code）兩種形式，依自己用的那種設定即可。CodeBuddy 自己的帳號和 NexusAPI Key 是兩套東西，不要混填。
+
+## 1. 準備 Key 和模型
+
+先[建立 Key](/zh-TW/guide/api-key)，再依 Key 的分組，在[模型推薦協定](/zh-TW/developer/model-protocols)裡複製推薦 Chat Completions 的模型名稱，例如 DeepSeek、GLM、Kimi、Qwen。GPT 模型同樣只選推薦 Chat Completions 的；推薦 Responses 的模型不要在這裡用。
+
+**CodeBuddy 自訂模型只支援 OpenAI 格式，不建議在這裡使用 Claude 模型。** Claude 模型走 OpenAI 格式時快取很難命中，同樣的對話費用會明顯偏高。要用 Claude，請改用 [Claude Code](/zh-TW/tools/claude-code)。
+
+## 2. 安裝 CodeBuddy
+
+只裝自己要用的一種：
+
+- **IDE：** 開啟 [CodeBuddy 官網](https://www.codebuddy.cn)下載安裝檔，依提示安裝後啟動。
+- **命令列：** 需要 Node.js 18.20 或更高版本。在終端機執行下面的指令，裝完重開終端機，看到版本號再繼續。
+
+```bash
+npm install -g @tencent-ai/codebuddy-code
+codebuddy --version
+```
+
+啟動時如果提示登入，依提示用 CodeBuddy 帳號完成，不要在這裡填 NexusAPI Key。
+
+## 3. IDE：新增自訂模型
+
+在對話面板下方點模型選擇框，選 **配置自定义模型**，再點新增模型。提供商選 **Custom**，依下表填寫：
+
+| 欄位 | 填什麼 |
+| --- | --- |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
+| API Key | 自己的完整 NexusAPI Key |
+| 模型名稱 | 第 1 步複製的模型名稱 |
+
+**Base URL 要填完整介面位址**，帶 `/v1/chat/completions`；只填到 `/v1` 會呼叫失敗。進階設定裡的工具呼叫、圖片輸入依模型能力勾選，不確定就先只勾工具呼叫。點儲存，再在模型選擇框的 **Custom Models** 裡選取剛新增的模型。
+
+## 4. 命令列：編輯 models.json
+
+使用者設定檔是 `~/.codebuddy/models.json`（Windows 為 `%USERPROFILE%\.codebuddy\models.json`）。沒有就新建；已有先備份，再把下面這一筆加進原來的 `models` 陣列，不要覆蓋已有項目。
+
+<Tabs>
+<Tab title="Windows PowerShell">
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codebuddy" | Out-Null
+notepad "$env:USERPROFILE\.codebuddy\models.json"
+```
+</Tab>
+<Tab title="macOS / Linux">
+```bash
+mkdir -p ~/.codebuddy
+nano ~/.codebuddy/models.json
+```
+</Tab>
+</Tabs>
+
+把 `YOUR_MODEL_ID` 換成第 1 步複製的模型名稱，`YOUR_API_KEY` 換成完整 Key，其他維持不變：
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_MODEL_ID",
+      "name": "NexusAPI",
+      "vendor": "OpenAI",
+      "url": "https://nexusapi.link/v1/chat/completions",
+      "apiKey": "YOUR_API_KEY",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_MODEL_ID"
+  ]
+}
+```
+
+- `url` 必須是完整介面位址，以 `/chat/completions` 結尾；只寫到 `/v1` 會呼叫失敗。
+- `availableModels` 寫了就只顯示列出的模型；刪掉這一項則顯示全部模型。
+- `maxInputTokens`、`maxOutputTokens` 維持範例值即可；不要填得比模型上限更大。
+- 檔案含完整 Key，不要提交到程式碼儲存庫。macOS / Linux 可執行 `chmod 600 ~/.codebuddy/models.json`，只讓自己可讀。
+
+儲存後 CodeBuddy 會自動重新載入，不用重啟。
+
+## 5. 啟動並驗證
+
+- **IDE：** 在模型選擇框裡選取剛新增的模型，建立新對話。
+- **命令列：** 在專案目錄執行 `codebuddy`，輸入 `/model` 切到這個模型；也可以用 `codebuddy --model YOUR_MODEL_ID` 啟動。
+
+傳送「請只回覆：連線成功，不要修改檔案」。收到完整回覆，再到[使用日誌](https://nexusapi.link/usage-logs/common)確認本次模型和分組。測試會消耗少量額度。
+
+## 6. 常見卡點
+
+- **提示找不到介面：** 位址沒寫完整，補上 `/v1/chat/completions`。
+- **命令列看不到模型：** `availableModels` 裡沒有這個 `id`，或檔案沒放在使用者目錄。專案裡的 `.codebuddy/models.json` 優先順序更高，會覆蓋使用者設定。
+- **提示 401：** Key 不完整、帶空格或已停用，重新複製完整 Key。
+- **提示模型不存在：** 這把 Key 的分組沒有該模型，依目前分組重新複製模型名稱。
+- **工具呼叫報錯：** 這個模型可能不支援工具呼叫，換一個支援工具呼叫的模型。
+
+其他錯誤先看[錯誤處理](/zh-TW/faq/common-errors)；仍無法解決，把模型設定截圖傳給客服，遮住 Key。官方文件：[安裝指南](https://www.codebuddy.cn/docs/cli/installation) · [models.json 設定](https://www.codebuddy.cn/docs/cli/models)。按鈕名稱可能隨版本變更。
+
+<span id="switch-back"></span>
+
+## 更換模型或切回原服務
+
+- **換模型：** IDE 編輯這個自訂模型的模型名稱；命令列同時修改 `id` 和 `availableModels` 裡的名稱。新模型必須在目前 Key 分組中可用，見[換模型步驟](/zh-TW/billing/models-pricing#change-model)。
+- **切回原服務：** 在模型選擇框裡改選 CodeBuddy 內建的模型。命令列不再需要 NexusAPI 時，刪除 `models.json` 裡這一筆，並刪掉或修改 `availableModels`。
+- **換 Key：** 只替換 `apiKey` 或 IDE 裡的 API Key，再用新對話驗證。
+
+要換[模型](/zh-TW/billing/models-pricing#change-model)或[分組、Key](/zh-TW/guide/api-key#change-key)？設定未生效可按[現象檢查](/zh-TW/faq/self-check#setup-not-applied)。

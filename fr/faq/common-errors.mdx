@@ -25,6 +25,10 @@ Pour le support, fournissez un exemple expurgé, le modèle et l’identifiant d
 
 Sauvegardez le contenu important et testez un message court dans une nouvelle conversation. Si nécessaire, envoyez application, modèle et capture au support.
 
+Si le message d'erreur cite un nom de paramètre précis, corrigez-le à l'aide du [tableau des erreurs de paramètres](#param-errors) ci-dessous.
+
+Avec un modèle Claude, si le message d'erreur mentionne `temperature` ou `adaptive thinking` et que vous utilisez une application prête à l'emploi, elle appelle très probablement Claude au format OpenAI. Passez à un accès Claude natif en suivant le [guide Claude Code](/fr/tools/claude-code) ; avec Magpie, renseignez l'adresse compatible Anthropic comme indiqué dans le [guide Magpie](/fr/tools/magpie), puis testez dans une nouvelle session.
+
 <Accordion title="Détails techniques (facultatifs)">
 
 Une 400 indique généralement un format de requête, un paramètre ou un état de session non valide pour l’endpoint.
@@ -38,6 +42,36 @@ Une 400 indique généralement un format de requête, un paramètre ou un état 
 Après avoir corrigé la cause probable, faites une requête minimale pour vérifier le résultat.
 
 </Accordion>
+
+<span id="param-errors"></span>
+
+## Tableau des erreurs de paramètres
+
+**Avec une application prête à l'emploi comme Claude Code ou Codex, mettez-la d'abord à jour vers la dernière version, puis testez dans une nouvelle session.** Les corrections de paramètres ci-dessous concernent surtout ceux qui écrivent leur propre programme ou passent par une passerelle d'entreprise ou un outil de conversion. Repérez dans le message d'erreur le mot-clé de la colonne de gauche et appliquez la correction de droite.
+
+### Modèles Claude
+
+| Le message d'erreur contient | Correction |
+| --- | --- |
+| `adaptive thinking`, `thinking.type.enabled` is not supported | Les nouveaux modèles n'acceptent plus les paramètres de réflexion de type `budget_tokens`. Supprimez `thinking` ou remplacez-le par `{"type":"adaptive"}`, et réglez l'intensité de réflexion avec `output_config.effort` ; ne mélangez pas l'ancienne et la nouvelle syntaxe |
+| `temperature` is deprecated, non-default temperature | Pour les nouveaux modèles Claude, supprimez `temperature`, `top_p` et `top_k` au lieu de leur donner une autre valeur |
+| `maximum allowed number of output tokens` | `max_tokens` dépasse la limite de sortie du modèle : réduisez-le. Le contenu de réflexion compte aussi dans `max_tokens` |
+| `text content blocks must be non-empty` | L'historique contient un bloc de texte vide. Avant l'envoi, supprimez les blocs `text` vides et retirez les messages entièrement vides ; conservez les blocs de réflexion tels quels |
+| `The final block in an assistant message cannot be thinking` | La réponse précédente a été interrompue et l'historique se termine sur du contenu de réflexion. Ouvrez une nouvelle session ; avec un outil de conversion, mettez-le à jour vers la dernière version |
+| `property keys must match`, `does not support oneOf, allOf, or anyOf at the top level` | Une définition d'outil n'est pas conforme. Les noms de paramètres ne doivent contenir que des lettres latines, des chiffres et `_` `.` `-`, sur 1 à 64 caractères ; écrivez le niveau supérieur sous la forme `{"type":"object","properties":{...}}`. Si l'erreur apparaît dans Codex, vérifiez les outils MCP ajoutés récemment |
+| `Context window is full`, entrée au-delà de la limite | La session est trop longue. Dans Claude Code, utilisez `/compact` ou ouvrez une nouvelle session ; désactivez les outils MCP inutiles pour l'instant, raccourcissez les résultats d'outils et compressez les images |
+| `413`, taille ou nombre d'images dépassé | Compressez les images, envoyez-en moins à la fois ou en plusieurs fois ; réessayer ne résout rien |
+
+### Modèles GPT
+
+| Le message d'erreur contient | Correction |
+| --- | --- |
+| `Invalid value: 'ultra'`, `does not support reasoning effort` | L'intensité de raisonnement a une valeur que ce modèle ne prend pas en charge. Utilisez l'une des valeurs indiquées dans l'erreur, par exemple `high` ou `xhigh` ; si vous voulez désactiver le raisonnement mais que le modèle ne prend pas en charge `none`, retirez le paramètre pour utiliser l'intensité par défaut. Dans Codex, vérifiez `model_reasoning_effort` dans `~/.codex/config.toml` |
+| `max_output_tokens` must be at most | La limite de sortie dépasse la valeur autorisée par le modèle : réduisez-la sous la valeur indiquée dans l'erreur |
+| `Supported values are: 'low', 'high', 'auto'` (image `detail`) | Pour le `detail` d'une image, utilisez une des valeurs listées dans l'erreur ; en cas de doute, ne l'envoyez pas, et n'envoyez jamais de chaîne vide |
+| `Unknown parameter: 'input[...]...'` | La requête contient des champs que l'interface ne reconnaît pas, souvent des marqueurs internes ajoutés par votre programme. Retirez-les avant l'envoi et ne gardez que les champs officiels ; ne supprimez pas tout `input` |
+
+Si l'erreur persiste, envoyez au support le nom de l'application, le modèle, l'heure et le message d'erreur ; si vous avez écrit votre propre programme, joignez un exemple de requête sans la clé.
 
 ## 401 Unauthorized
 
@@ -119,7 +153,7 @@ En cas d'échecs répétés du même modèle, suspendez les longues tâches supp
 
 ## `no available channel` / aucun service actuel pour ce modèle
 
-Vérifiez que votre groupe propose ce modèle. Si l’erreur persiste, contactez le support, sans recharger ni créer de clé pour cette erreur.
+Vérifiez que votre groupe propose ce modèle et copiez son nom tel quel : même casse, sans préfixe comme `codex/`. Si l’erreur persiste, contactez le support, sans recharger ni créer de clé pour cette erreur.
 
 <Accordion title="Détails techniques (facultatifs)">
 
@@ -145,9 +179,17 @@ Le compte a atteint son nombre maximal de requêtes actives. Attendez la fin des
 
 Le contenu de raisonnement sauvegardé ne peut plus être vérifié, souvent après la reprise d’une longue session, un changement de client ou de compatibilité. Créez une nouvelle session, mettez à jour le client et évitez de poursuivre une même session sur plusieurs appareils.
 
-### `previous_response_id is only supported on Responses WebSocket v2`
+Si vous écrivez votre propre programme : envoyez le même `metadata.user_id` pour toute une conversation (nouvelle valeur pour une nouvelle conversation, pas à chaque requête) et renvoyez tels quels le contenu de réflexion et les signatures de l'historique, sans les modifier ni les assembler.
 
-Le client tente de reprendre une réponse sur un mode de connexion non pris en charge. Créez une nouvelle session, désactivez la reprise/réutilisation expérimentale de réponse ou mettez le client à jour.
+### Erreurs liées à `previous_response_id`
+
+Par exemple `previous_response_id is only supported on Responses WebSocket v2` ou `previous_response_id requires an OpenAI API-key account`. L'application, ou un outil de conversion intermédiaire, poursuit la conversation en envoyant « l'identifiant du tour précédent + le nouveau contenu de ce tour », ce que le service actuel ne prend pas en charge.
+
+Créez une nouvelle session, désactivez la reprise de session ou la réutilisation de réponse expérimentales, ou mettez le client à jour. Si vous écrivez votre propre programme ou passerelle : continuez d'utiliser `/v1/responses`, mais n'envoyez pas `previous_response_id` et envoyez à chaque tour l'historique `input` complet, appels d'outils et résultats compris. **Ne supprimez pas seulement l'identifiant sans renvoyer l'historique**, sinon le modèle perdra le contexte.
+
+### `encrypted content ... could not be verified`
+
+Le contenu de raisonnement chiffré enregistré précédemment ne peut plus être vérifié, et la session d'origine ne peut généralement pas continuer. Conservez la session d'origine ; si l'application gère les branches, créez une branche à partir d'un point antérieur à la première erreur. Si cela échoue encore, ouvrez une nouvelle session en y reportant l'objectif et l'avancement. Ne supprimez pas manuellement le contenu chiffré, ne désactivez pas la réflexion et ne modifiez pas les données de session.
 
 ### `Content block not found`
 

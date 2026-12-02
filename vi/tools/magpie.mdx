@@ -1,0 +1,88 @@
+---
+title: "Cài đặt và cấu hình Magpie"
+description: "Thêm nhà cung cấp tùy chỉnh NexusAPI, điền cả hai địa chỉ rồi chọn mô hình cho Claude Code hoặc Codex."
+---
+
+**Magpie chỉ quản lý cấu hình, không thay thế chính Claude Code hoặc Codex.** Làm theo hướng dẫn [Claude Code](/vi/tools/claude-code) hoặc [Codex CLI](/vi/tools/codex-cli), chỉ làm bước cài rồi quay lại đây. Đã cài thì tiếp tục luôn, không cần tự sửa thêm file cấu hình của chúng.
+
+Magpie chạy một cổng (gateway) trên máy (`127.0.0.1:3425`). Yêu cầu của Claude Code, Codex đi qua cổng này đến dịch vụ bạn chọn.
+
+## 1. Cài Magpie
+
+Mở [trang chính thức Magpie](https://usemagpie.ai), tải bộ cài theo hệ điều hành; hỗ trợ macOS, Windows và Linux. Trên macOS và Linux cũng có thể cài bằng terminal:
+
+```bash
+curl -fsSL https://usemagpie.ai/install.sh | sh
+```
+
+Sau khi cài, Magpie chạy thường trực trên thanh menu hoặc khay hệ thống. Đóng cửa sổ không có nghĩa đã thoát; thoát hẳn Magpie thì cổng cũng dừng, Claude Code và Codex sẽ không kết nối được.
+
+## 2. Thêm nhà cung cấp tùy chỉnh
+
+[Tạo khóa](/vi/guide/api-key) trước. Mở Magpie, vào trang **Nhà cung cấp** (供应商), bấm **+ Thêm nhà cung cấp** (＋ 添加供应商), chọn **Tùy chỉnh** (自定义). Điền theo bảng dưới; phải điền cả hai địa chỉ:
+
+| Mục | Điền gì |
+| --- | --- |
+| Tên | NexusAPI |
+| Địa chỉ tương thích OpenAI | `https://nexusapi.link/v1` |
+| Địa chỉ tương thích Anthropic | `https://nexusapi.link` |
+| Khóa | Khóa NexusAPI đầy đủ của bạn |
+
+Địa chỉ tương thích OpenAI chỉ điền đến `/v1`, địa chỉ tương thích Anthropic điền địa chỉ gốc; đều không thêm `/chat/completions` hay `/v1/messages`.
+
+**Khi dùng mô hình Claude, bắt buộc điền địa chỉ tương thích Anthropic.** Nếu chỉ điền địa chỉ OpenAI, yêu cầu của Claude Code sẽ bị chuyển sang định dạng OpenAI: bộ nhớ đệm (cache) rất khó trúng, chi phí cao hơn và dễ báo lỗi. Điền cả hai địa chỉ thì Claude Code dùng địa chỉ Anthropic, Codex dùng địa chỉ OpenAI.
+
+Khóa được lưu trên máy tại `~/.config/magpie/providers.json`, chỉ tài khoản người dùng hiện tại trên máy đọc được. Không gửi file này cho người khác, cũng không đưa vào kho mã.
+
+## 3. Chọn mô hình cho Agent
+
+Trong [Quảng trường mô hình](https://nexusapi.link/pricing), chọn nhóm của khóa hiện tại và sao chép tên mô hình theo Agent:
+
+| Agent | Chọn mô hình nào |
+| --- | --- |
+| Claude Code | Mô hình Claude trong nhóm hiện tại |
+| Codex | Mô hình GPT đề xuất Responses trong [giao thức mô hình đề xuất](/vi/developer/model-protocols); không phải mọi nhóm GPT đều hỗ trợ Codex |
+
+Claude Code hãy chọn mô hình Claude. Chọn GPT hoặc mô hình khác thì Magpie phải chuyển đổi giữa các giao thức, có thể phát sinh lỗi; gặp lỗi thì trước hết đổi lại mô hình Claude, rồi gửi ảnh chụp lỗi cho hỗ trợ.
+
+Chuyển sang trang **Agent**, bấm vào mô hình ở dòng Claude Code hoặc Codex, chọn mô hình tương ứng thuộc NexusAPI; nếu danh sách không có, có thể nhập trực tiếp tên mô hình đã sao chép. Sau khi chọn, Magpie ghi mô hình vào file cấu hình riêng của Agent đó, chỉ sửa vài mục cần thiết, giữ nguyên chú thích và các cài đặt khác.
+
+Phiên đang mở vẫn dùng mô hình cũ. Hãy mở phiên mới; nếu dùng Codex, còn phải khởi động lại ứng dụng Codex và các phiên `codex` đang mở.
+
+## 4. Khởi động và kiểm tra
+
+Chạy công cụ tương ứng trong terminal:
+
+<Tabs>
+<Tab title="Claude Code">
+```bash
+claude
+```
+</Tab>
+<Tab title="Codex">
+```bash
+codex
+```
+</Tab>
+</Tabs>
+
+Gửi “Chỉ trả lời: kết nối thành công. Không sửa file.” Nhận đủ câu trả lời rồi kiểm tra mô hình và nhóm của lượt này trong [nhật ký](https://nexusapi.link/usage-logs/common). Trang **Mức dùng** (用量) của Magpie chỉ để tham khảo, lấy nhật ký NexusAPI làm chuẩn. Lượt thử này tiêu thụ một lượng nhỏ số dư.
+
+## 5. Lỗi hay gặp
+
+- **Không chọn được mô hình:** nhập trực tiếp tên mô hình đã sao chép trong trang **Agent**. Nếu gọi bị lỗi, kiểm tra địa chỉ có thừa đường dẫn không (chỉ đến `/v1` hoặc địa chỉ gốc), và nhóm của khóa có mô hình đó không.
+- **Vẫn gọi dịch vụ cũ:** dòng đó chưa chọn mô hình thuộc NexusAPI, hoặc sau khi chuyển chưa mở phiên mới.
+- **Báo không kết nối được cổng:** Magpie không chạy, hoặc phần mềm proxy đang chiếm `127.0.0.1:3425`. Thêm địa chỉ máy cục bộ vào quy tắc kết nối trực tiếp của proxy.
+- **Báo 401:** khóa không đầy đủ, có khoảng trắng hoặc đã bị tắt. Sửa nhà cung cấp, dán lại khóa đầy đủ.
+
+Lỗi khác thì xem trước [Lỗi API thường gặp](/vi/faq/common-errors); vẫn không giải quyết được thì gửi ảnh chụp màn hình cho hỗ trợ, nhớ che khóa. Tài liệu chính thức: [Bắt đầu nhanh với Magpie](https://usemagpie.ai/docs/start). Tên nút có thể thay đổi theo phiên bản.
+
+<span id="switch-back"></span>
+
+## Đổi mô hình hoặc quay lại dịch vụ cũ
+
+- **Đổi mô hình:** trong trang **Agent**, chọn lại mô hình của dòng này rồi mở phiên mới. Mô hình mới phải có trong nhóm của khóa hiện tại; xem [đổi mô hình](/vi/billing/models-pricing#change-model).
+- **Quay lại dịch vụ cũ:** trong trang **Agent**, chọn lại mô hình có sẵn của Agent ở dòng này, Magpie sẽ khôi phục cấu hình ban đầu của nó. Sau đó khởi động lại công cụ và kiểm tra bằng phiên mới.
+- **Đổi khóa hoặc nhóm:** sửa nhà cung cấp NexusAPI, dán khóa mới rồi lưu, sau đó chọn lại mô hình theo các bước trên.
+
+Muốn đổi [mô hình](/vi/billing/models-pricing#change-model) hoặc [nhóm/khóa](/vi/guide/api-key#change-key)? Cấu hình chưa có hiệu lực thì xem [kiểm tra hiện tượng](/vi/faq/self-check#setup-not-applied).

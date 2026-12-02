@@ -27,6 +27,10 @@ description: "NexusAPI：API 调用常见问题"
 
 先保存重要内容，再新建对话做一次简短测试。仍报错，把软件名称、模型和截图发给客服。
 
+错误原文里提到了具体参数名，按下方[参数错误对照](#param-errors)修改。
+
+用 Claude 模型时，错误原文提到 `temperature` 或 `adaptive thinking`，用的又是现成软件：多半是软件在用 OpenAI 格式调用 Claude。改用 Claude 原生接入，按[Claude Code 教程](/tools/claude-code)配置；用 Magpie 的，补填 Anthropic 兼容地址，见[Magpie 教程](/tools/magpie)，再开新会话测试。
+
 <Accordion title="详细原因（可跳过）">
 
 通常是请求格式、参数或会话状态不符合当前接口要求。
@@ -42,6 +46,36 @@ description: "NexusAPI：API 调用常见问题"
 请避免在未修改请求的情况下反复提交同一请求。
 
 </Accordion>
+
+<span id="param-errors"></span>
+
+## 参数错误对照
+
+**用 Claude Code、Codex 等现成软件的，先升级到最新版，再新建会话测试。** 下表的参数修改主要针对自己写程序、接公司网关或转换工具的用户。在错误原文里找到左列关键词，按右列修改。
+
+### Claude 模型
+
+| 错误原文里有 | 怎么改 |
+| --- | --- |
+| `adaptive thinking`、`thinking.type.enabled` is not supported | 新模型不再接受 `budget_tokens` 式思考参数。去掉 `thinking`，或改成 `{"type":"adaptive"}`，思考强度用 `output_config.effort` 设置；不要新旧写法混用 |
+| `temperature` is deprecated、non-default temperature | 对新 Claude 模型删掉 `temperature`、`top_p`、`top_k`，不要改成其他数值 |
+| `maximum allowed number of output tokens` | `max_tokens` 超过模型输出上限，调小。思考内容也计入 `max_tokens` |
+| `text content blocks must be non-empty` | 历史消息里有空文本块。发送前删掉空的 `text` 块，整条消息为空就去掉；思考块原样保留 |
+| `The final block in an assistant message cannot be thinking` | 上一轮回复中断，历史停在思考内容上。新建会话；用转换工具的，升级到最新版 |
+| `property keys must match`、`does not support oneOf, allOf, or anyOf at the top level` | 工具定义不合规。参数名只用英文字母、数字和 `_` `.` `-`，长度 1–64；顶层写成 `{"type":"object","properties":{...}}`。Codex 里出现时，检查最近添加的 MCP 工具 |
+| `Context window is full`、输入超过上限 | 会话太长。Claude Code 可用 `/compact` 或新建会话；关掉暂时不用的 MCP 工具，缩短工具结果，压缩图片 |
+| `413`、图片尺寸或数量超限 | 压缩图片、减少单次图片数量，或分多次发送；重试不能解决 |
+
+### GPT 模型
+
+| 错误原文里有 | 怎么改 |
+| --- | --- |
+| `Invalid value: 'ultra'`、`does not support reasoning effort` | 推理强度填了这个模型不支持的值。改成报错里列出的取值，例如 `high` 或 `xhigh`；想关闭推理但模型不支持 `none` 时，删掉这个参数，按默认强度运行。Codex 检查 `~/.codex/config.toml` 的 `model_reasoning_effort` |
+| `max_output_tokens` must be at most | 输出上限超过模型允许值，调小到报错给出的数值以内 |
+| `Supported values are: 'low', 'high', 'auto'`（图片 `detail`） | 图片 `detail` 改成报错里列出的取值之一；不确定就不传，不要传空字符串 |
+| `Unknown parameter: 'input[...]...'` | 请求里带了接口不认识的字段，常见于程序自己加的内部标记。发送前去掉这些字段，只保留官方字段；不要整个删掉 `input` |
+
+仍然报错，把软件名称、模型、时间和错误原文发给客服；自己写程序的，可附上去掉 Key 的请求示例。
 
 ## 401 Unauthorized
 
@@ -123,7 +157,7 @@ Authorization: Bearer YOUR_API_KEY
 
 ## `no available channel` / 当前模型暂无可用服务
 
-在[模型广场](https://nexusapi.link/pricing)选 Key 的分组，确认有这个模型。仍报错就联系客服，不要因此重复充值或创建 Key。
+在[模型广场](https://nexusapi.link/pricing)选 Key 的分组，确认有这个模型，并照原样复制模型名称：大小写要一致，不要加 `codex/` 之类的前缀。仍报错就联系客服，不要因此重复充值或创建 Key。
 
 <Accordion title="详细原因（可跳过）">
 
@@ -151,9 +185,17 @@ Authorization: Bearer YOUR_API_KEY
 
 请新建会话、更新客户端，并避免在多个设备继续同一会话；原会话通常无法通过反复重试恢复。
 
-### `previous_response_id is only supported on Responses WebSocket v2`
+自己写程序的：每个会话固定带同一个 `metadata.user_id`（新会话换新值，不要每次请求都换），历史里的思考内容和签名原样回传，不要编辑或拼接。
 
-客户端在不支持的连接方式上续接了此前响应。请新建会话，关闭实验性的会话续接/响应复用功能，或更新客户端。
+### `previous_response_id` 相关报错
+
+例如 `previous_response_id is only supported on Responses WebSocket v2`、`previous_response_id requires an OpenAI API-key account`。软件或中间的转换工具用“上一轮编号＋本轮新增内容”的方式续接对话，当前服务不支持这种续接。
+
+请新建会话，关闭实验性的会话续接或响应复用功能，或更新客户端。自己写程序或网关的：继续用 `/v1/responses`，但不传 `previous_response_id`，每轮发送完整的 `input` 历史，包括工具调用和结果。**不要只删掉编号而不补历史**，否则模型会丢失上下文。
+
+### `encrypted content ... could not be verified`
+
+之前保存的加密推理内容无法再校验，原会话通常无法继续。保留原会话；软件支持分支的，从第一次出错之前的位置另开分支，仍失败就新建会话，把目标和进度带过去继续。不要手动删除加密内容、关闭思考或修改会话数据。
 
 ### `Content block not found`
 

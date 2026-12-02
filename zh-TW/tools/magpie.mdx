@@ -1,0 +1,88 @@
+---
+title: "Magpie 安裝與設定"
+description: "新增 NexusAPI 自訂供應商，兩種位址都填，再為 Claude Code 或 Codex 選模型。"
+---
+
+**Magpie 只管理設定，不能取代 Claude Code 或 Codex 本身。** 先按 [Claude Code](/zh-TW/tools/claude-code) 或 [Codex CLI](/zh-TW/tools/codex-cli) 教學，只做安裝那一步，再回到本頁。已安裝就直接繼續，不必再手動修改它們的設定檔。
+
+Magpie 在本機執行一個閘道（`127.0.0.1:3425`），Claude Code、Codex 的請求經過它轉到你選的服務。
+
+## 1. 安裝 Magpie
+
+開啟 [Magpie 官網](https://usemagpie.ai)，按系統下載安裝檔，支援 macOS、Windows 和 Linux。macOS 和 Linux 也可以在終端機安裝：
+
+```bash
+curl -fsSL https://usemagpie.ai/install.sh | sh
+```
+
+裝好後，Magpie 常駐選單列或系統匣。關掉視窗不等於結束程式；完全結束 Magpie 後閘道也會停止，Claude Code、Codex 就連不上了。
+
+## 2. 新增自訂供應商
+
+先[建立 Key](/zh-TW/guide/api-key)。開啟 Magpie，進入 **供应商** 頁，點 **＋ 添加供应商**，選擇 **自定义**。依下表填寫，兩個位址都要填：
+
+| 欄位 | 填什麼 |
+| --- | --- |
+| 名稱 | NexusAPI |
+| OpenAI 相容位址 | `https://nexusapi.link/v1` |
+| Anthropic 相容位址 | `https://nexusapi.link` |
+| 金鑰 | 自己的完整 NexusAPI Key |
+
+OpenAI 相容位址填到 `/v1` 為止，Anthropic 相容位址填根位址，都不要再加 `/chat/completions` 或 `/v1/messages`。
+
+**使用 Claude 模型時，必須填 Anthropic 相容位址。** 只填 OpenAI 位址時，Claude Code 的請求會被轉成 OpenAI 格式，快取很難命中、費用偏高，也容易出錯。兩個位址都填後，Claude Code 走 Anthropic 位址，Codex 走 OpenAI 位址。
+
+金鑰儲存在本機 `~/.config/magpie/providers.json`，只有目前電腦帳戶可讀。不要把這個檔案傳給別人，也不要提交到程式碼儲存庫。
+
+## 3. 為 Agent 選模型
+
+在[模型廣場](https://nexusapi.link/pricing)選目前 Key 的分組，依 Agent 複製模型名稱：
+
+| Agent | 選什麼模型 |
+| --- | --- |
+| Claude Code | 目前分組裡的 Claude 模型 |
+| Codex | [模型推薦協定](/zh-TW/developer/model-protocols)裡推薦 Responses 的 GPT 模型；不是所有 GPT 分組都支援 Codex |
+
+Claude Code 請選 Claude 模型。選 GPT 等其他模型需要 Magpie 做跨協定轉換，可能出現錯誤；遇到錯誤先換回 Claude 模型，再把錯誤截圖傳給客服。
+
+切到 **Agent** 頁，點 Claude Code 或 Codex 那一列的模型，選擇 NexusAPI 下對應的模型；清單裡沒有時，可以直接輸入複製的模型名稱。選好後，Magpie 會把模型寫進這個 Agent 自己的設定檔，只改需要的幾項，原有註解和其他設定保留。
+
+已經開啟的會話仍用原來的模型。請開一個新會話；使用 Codex 的，還要重啟 Codex 應用程式和已開啟的 `codex` 會話。
+
+## 4. 啟動並驗證
+
+在終端機執行對應工具：
+
+<Tabs>
+<Tab title="Claude Code">
+```bash
+claude
+```
+</Tab>
+<Tab title="Codex">
+```bash
+codex
+```
+</Tab>
+</Tabs>
+
+傳送「請只回覆：連線成功，不要修改檔案」。收到完整回覆，再到[使用日誌](https://nexusapi.link/usage-logs/common)確認本次模型和分組。Magpie 自己的 **用量** 頁只作參考，以 NexusAPI 使用日誌為準。測試會消耗少量額度。
+
+## 5. 常見卡點
+
+- **選不到模型：** 在 **Agent** 頁直接輸入複製的模型名稱。呼叫報錯時，檢查位址是否多寫了路徑（只寫到 `/v1` 或根位址），以及這把 Key 的分組是否有該模型。
+- **仍請求原來的服務：** 那一列沒選中 NexusAPI 的模型，或切換後沒開新會話。
+- **提示連不上閘道：** Magpie 沒在執行，或代理軟體接管了 `127.0.0.1:3425`。把本機位址加入代理的直連規則。
+- **提示 401：** Key 不完整、帶空格或已停用。編輯供應商，重新貼上完整 Key。
+
+其他錯誤先看[錯誤處理](/zh-TW/faq/common-errors)；仍無法解決，把截圖傳給客服，遮住 Key。官方文件：[Magpie 快速上手](https://usemagpie.ai/docs/zh/start)。按鈕名稱可能隨版本變更。
+
+<span id="switch-back"></span>
+
+## 更換模型或切回原服務
+
+- **換模型：** 在 **Agent** 頁重新選這一列的模型，再開新會話。新模型必須在目前 Key 分組中可用，見[換模型步驟](/zh-TW/billing/models-pricing#change-model)。
+- **切回原服務：** 在 **Agent** 頁這一列選回 Agent 內建的模型，Magpie 會還原它原來的設定。然後重啟工具，用新會話驗證。
+- **換 Key 或分組：** 編輯 NexusAPI 供應商，貼上新 Key 後儲存，再按上面的步驟重新選模型。
+
+要換[模型](/zh-TW/billing/models-pricing#change-model)或[分組、Key](/zh-TW/guide/api-key#change-key)？設定未生效可按[現象檢查](/zh-TW/faq/self-check#setup-not-applied)。

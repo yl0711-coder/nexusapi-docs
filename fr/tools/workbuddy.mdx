@@ -1,0 +1,55 @@
+---
+title: "Installer et configurer WorkBuddy"
+description: "Ajoutez un modèle personnalisé dans les paramètres de WorkBuddy, renseignez l'adresse, la clé et le nom du modèle, puis envoyez un message de test."
+---
+
+**Cette page ajoute un modèle personnalisé NexusAPI dans l'application de bureau WorkBuddy.** Les modèles personnalisés de WorkBuddy utilisent l'interface compatible OpenAI. Le compte WorkBuddy et la clé NexusAPI sont deux choses distinctes : ne les confondez pas.
+
+## 1. Préparer la clé et le modèle
+
+[Créez d'abord une clé](/fr/guide/api-key), puis, selon le groupe de la clé, copiez dans les [protocoles des modèles](/fr/developer/model-protocols) le nom d'un modèle recommandé pour Chat Completions, par exemple DeepSeek, GLM, Kimi ou Qwen. Il en va de même pour les modèles GPT : choisissez uniquement ceux recommandés pour Chat Completions, pas ceux recommandés pour Responses.
+
+**Les modèles personnalisés de WorkBuddy prennent en charge uniquement le format OpenAI : les modèles Claude y sont déconseillés.** Au format OpenAI, les modèles Claude utilisent rarement le cache et la même conversation coûte nettement plus cher. Pour utiliser Claude, passez plutôt par [Claude Code](/fr/tools/claude-code).
+
+## 2. Installer WorkBuddy
+
+Ouvrez le [site officiel de WorkBuddy](https://www.workbuddy.cn), téléchargez le programme d'installation de votre système et installez-le. Ouvrez l'application et terminez l'initialisation avec l'assistant. Si elle est déjà installée, vérifiez que l'écran principal s'ouvre normalement avant de continuer.
+
+## 3. Ajouter un modèle personnalisé
+
+Cliquez sur l'**Avatar** (头像) en bas à gauche, ouvrez **Paramètres** (设置) → **Modèles** (模型), puis cliquez sur **Ajouter un modèle** (添加模型). Vous pouvez aussi cliquer sur le sélecteur de modèle sous la zone de conversation et choisir **Configurer un modèle personnalisé** (配置自定义模型) en bas de la liste. Choisissez le fournisseur **Personnalisé / Custom** (自定义 / Custom) et remplissez selon le tableau ci-dessous :
+
+| Champ | Valeur |
+| --- | --- |
+| Adresse de l'interface / URL | `https://nexusapi.link/v1` |
+| API Key | Votre clé NexusAPI complète |
+| Nom du modèle | Le nom de modèle copié à l'étape 1 |
+
+**Il suffit que l'adresse s'arrête à `/v1`** : par défaut, WorkBuddy complète automatiquement `/chat/completions`. N'activez pas l'option **Protocole personnalisé** (自定义协议) dans les paramètres avancés : une fois activée, l'adresse saisie est utilisée telle quelle, sans complément, et une adresse qui s'arrête à `/v1` fait échouer les appels.
+
+Le nom du modèle est l'ID du modèle, pas le nom affiché sur le site. Si des cases comme l'appel d'outils ou l'entrée d'images sont proposées, cochez-les selon les capacités du modèle ; en cas de doute, cochez seulement l'appel d'outils. Cliquez sur Enregistrer, puis sélectionnez le modèle ajouté dans le sélecteur de modèle. Si d'autres modèles ont déjà été ajoutés, ne supprimez pas les entrées existantes.
+
+La configuration et la clé sont enregistrées uniquement en local, dans le fichier `models.json` de WorkBuddy. N'envoyez pas ce fichier à d'autres personnes.
+
+## 4. Envoyer un message de test
+
+Créez une conversation et envoyez « Réponds seulement : connexion réussie. Ne modifie aucun fichier. » Après une réponse complète, vérifiez le modèle et le groupe de cet appel dans les [journaux](https://nexusapi.link/usage-logs/common). Le test consomme un peu de crédit.
+
+## 5. Blocages courants
+
+- **Modèle grisé, impossible à sélectionner :** la configuration est incomplète ; complétez l'adresse, la clé et le nom du modèle, puis enregistrez.
+- **Interface introuvable :** vérifiez si l'option **Protocole personnalisé** est activée ; désactivez-la et gardez une adresse qui s'arrête à `/v1`.
+- **Erreur 401 ou échec d'authentification :** clé incomplète, avec des espaces ou désactivée ; recopiez la clé complète.
+- **Modèle inexistant :** le nom du modèle doit être l'ID du modèle ; il est aussi possible que le groupe de la clé ne propose pas ce modèle ; recopiez un nom du groupe actuel.
+
+Pour les autres erreurs, consultez d'abord les [erreurs API courantes](/fr/faq/common-errors) ; si le problème persiste, envoyez une capture des réglages du modèle au support en masquant la clé. Documentation officielle : [configuration des modèles WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model). Les libellés des boutons peuvent varier selon la version.
+
+<span id="switch-back"></span>
+
+## Changer de modèle ou revenir au service précédent
+
+- **Changer de modèle :** dans la page **Modèles** des paramètres, modifiez ce modèle personnalisé, changez le nom du modèle et enregistrez. Le modèle doit être disponible dans le groupe de la clé ; voir [changer de modèle](/fr/billing/models-pricing#change-model).
+- **Revenir au service précédent :** choisissez un modèle intégré de WorkBuddy dans le sélecteur de modèle ; si vous n'utilisez plus NexusAPI, supprimez ce modèle personnalisé dans la page **Modèles**.
+- **Changer de clé :** modifiez ce modèle personnalisé, remplacez l'API Key et enregistrez, puis vérifiez avec une nouvelle conversation.
+
+Pour changer de [modèle](/fr/billing/models-pricing#change-model) ou de [groupe/clé](/fr/guide/api-key#change-key), suivez les étapes dédiées. Configuration sans effet ? Consultez les [symptômes](/fr/faq/self-check#setup-not-applied).

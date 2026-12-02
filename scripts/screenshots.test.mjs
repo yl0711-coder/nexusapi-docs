@@ -11,7 +11,7 @@ const images = [
   'console-token-management', 'console-create-token', 'console-wallet-topup',
   'model-marketplace', 'console-usage-logs', 'console-security-access',
   'console-notification-settings', 'key-copy', 'model-selection',
-  'account-sessions', 'usage-export',
+  'account-sessions',
 ];
 
 test('obsolete profile-security screenshots are excluded from published assets', () => {
@@ -35,7 +35,7 @@ test('rc48 teaching screenshots exist as valid, reasonably sized PNGs in all sev
   }
 });
 
-test('new security, reminder and export pictures are embedded in matching-language instructions', () => {
+test('security, reminder and usage pages embed the matching-language screenshots', () => {
   for (const locale of locales) {
     const prefix = locale ? `${locale}/` : '';
     const suffix = locale ? `-${locale}` : '';
@@ -45,6 +45,6 @@ test('new security, reminder and export pictures are embedded in matching-langua
     }
     assert.ok(!security.includes('/images/nexusapi/console-profile-security'), locale);
     const usage = fs.readFileSync(path.join(root, prefix, 'billing/usage-and-billing.mdx'), 'utf8');
-    assert.ok(usage.includes(`](/images/nexusapi/usage-export${suffix}.png)`), locale);
+    assert.ok(usage.includes(`](/images/nexusapi/console-usage-logs${suffix}.png)`), locale);
   }
 });

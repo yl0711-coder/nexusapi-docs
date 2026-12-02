@@ -51,6 +51,8 @@ description: "保存报错、检查配置，仍不成功就联系客服。"
 | --- | --- |
 | 仍要求官方登录 | 回对应软件教程确认配置保存到了用户设置、占位符已替换，再完全退出并重开；不要把 NexusAPI Key 填到官方账号密码处 |
 | CC Switch 已保存，但仍走原供应商 | 在对应应用下确认 NexusAPI 配置已“切换／启用”，再重启工具；保存不等于启用 |
+| Magpie 已选模型，但仍走原服务 | 在「Agent」页确认这一行选的是 NexusAPI 下的模型，再开新会话；Codex 还要重启应用。详见 [Magpie 教程](/tools/magpie) |
+| 用 Claude 模型费用明显偏高 | 检查软件是否用 OpenAI 格式调用 Claude：Magpie 要填 Anthropic 兼容地址；CodeBuddy、WorkBuddy 不建议选 Claude 模型 |
 | 改模型后没有变化 | 核对当前启用配置里的模型名，重启并新建对话，再查 NexusAPI 使用日志；没有记录时，先确认这次请求是否走了本平台 |
 | 终端能用，编辑器不能用 | 区分 Claude Code 扩展和编辑器自带 AI。Claude 扩展按[扩展教程](/tools/cursor-vscode)配置；Codex 扩展按[Codex 教程](/tools/codex-cli)检查启动环境，不要把 Key 写进项目 |
 | 钱包有余额，却提示额度不足 | 同时检查 Key 自身额度、到期时间和分组；使用套餐时再检查套餐有效期、余量和适用分组，不要先重复充值 |

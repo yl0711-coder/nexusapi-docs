@@ -7,13 +7,13 @@ const root = path.resolve(import.meta.dirname, '..');
 // Labels checked against the rc48 console's own locale files. These tests guard
 // documented behavior and translation coverage, not live UI or model availability.
 const locales = [
-  { dir: '', address: 'API 地址', query: '允许查询用户额度', security: '安全与访问', performance: '性能', export: '导出', retention: '不代表历史日志保证保留' },
-  { dir: 'zh-TW', address: 'API 地址', query: '允許查詢使用者額度', security: '安全與存取', performance: '效能', export: '匯出', retention: '不代表歷史日誌保證保留' },
-  { dir: 'en', address: 'API Addresses', query: 'Allow querying user quota', security: 'Security & Access', performance: 'Performance', export: 'Export', retention: 'not a guarantee that logs are retained' },
-  { dir: 'fr', address: 'Adresses API', query: 'Autoriser la consultation du quota utilisateur', security: 'Sécurité et accès', performance: 'Performances', export: 'Exporter', retention: 'ne garantit pas la conservation' },
-  { dir: 'ja', address: 'APIアドレス', query: 'ユーザーのクォータ照会を許可', security: 'セキュリティとアクセス', performance: 'パフォーマンス', export: 'エクスポート', retention: '保存される保証ではありません' },
-  { dir: 'ru', address: 'Адреса API', query: 'Разрешить просмотр квоты пользователя', security: 'Безопасность и доступ', performance: 'Производительность', export: 'Экспорт', retention: 'не гарантия хранения' },
-  { dir: 'vi', address: 'Địa chỉ API', query: 'Cho phép tra cứu hạn mức người dùng', security: 'Bảo mật và truy cập', performance: 'Hiệu suất', export: 'Xuất', retention: 'không bảo đảm nhật ký được lưu' },
+  { dir: '', address: 'API 地址', query: '允许查询用户额度', security: '安全与访问', performance: '性能' },
+  { dir: 'zh-TW', address: 'API 地址', query: '允許查詢使用者額度', security: '安全與存取', performance: '效能' },
+  { dir: 'en', address: 'API Addresses', query: 'Allow querying user quota', security: 'Security & Access', performance: 'Performance' },
+  { dir: 'fr', address: 'Adresses API', query: 'Autoriser la consultation du quota utilisateur', security: 'Sécurité et accès', performance: 'Performances' },
+  { dir: 'ja', address: 'APIアドレス', query: 'ユーザーのクォータ照会を許可', security: 'セキュリティとアクセス', performance: 'パフォーマンス' },
+  { dir: 'ru', address: 'Адреса API', query: 'Разрешить просмотр квоты пользователя', security: 'Безопасность и доступ', performance: 'Производительность' },
+  { dir: 'vi', address: 'Địa chỉ API', query: 'Cho phép tra cứu hạn mức người dùng', security: 'Bảo mật và truy cập', performance: 'Hiệu suất' },
 ];
 
 function read(locale, page) {
@@ -40,13 +40,13 @@ test('rc48 key instructions cover API addresses and account-quota visibility', (
   }
 });
 
-test('log exports distinguish the current time-span limit from retention', () => {
+test('usage guides teach on-page lookup without promoting log exports', () => {
+  const exportInstructions = /usage-export|\b(?:CSV|Excel)\b|导出|匯出|エクスポート|экспорт|export|\bxuất (?:nhật ký|dữ liệu|theo phần)|\*\*Xuất\*\*/iu;
   for (const locale of locales) {
     const page = read(locale, 'billing/usage-and-billing');
-    for (const text of [locale.export, 'CSV', 'Excel', '365', locale.retention]) {
-      assert.ok(page.includes(text), `${locale.dir}: missing ${text}`);
-    }
-    assert.equal((page.match(/^## /gm) || []).length, 4, locale.dir);
+    assert.doesNotMatch(page, exportInstructions, locale.dir);
+    assert.ok(page.includes('https://nexusapi.link/usage-logs/common'), locale.dir);
+    assert.ok(page.includes('id="find-key-usage"'), locale.dir);
   }
 });
 
@@ -75,6 +75,8 @@ test('IP whitelist guides preserve exact examples and safety boundaries in every
       assert.ok(page.includes(text), `${locale.dir}: missing ${text}`);
     }
     const route = `${locale.dir ? `${locale.dir}/` : ''}guide/ip-whitelist`;
+    assert.ok(page.includes(`](/${route.replace('ip-whitelist', 'api-key')}#key-leak)`), `${locale.dir}: link directly to exposed-key instructions`);
+    assert.match(read(locale, 'guide/api-key'), /<span id="key-leak"><\/span>\s*\n## 3\./, locale.dir);
     for (const sourcePage of ['guide/api-key', 'faq/common-errors']) {
       assert.ok(read(locale, sourcePage).includes(`](/${route})`), `${locale.dir}/${sourcePage}: whitelist entry point`);
     }

@@ -25,6 +25,10 @@ Khi cần hỗ trợ, gửi ví dụ đã che thông tin, tên mô hình và Req
 
 Lưu nội dung quan trọng rồi thử một tin nhắn ngắn trong hội thoại mới. Vẫn lỗi thì gửi ứng dụng, mô hình và ảnh cho hỗ trợ.
 
+Nếu nội dung lỗi nêu tên tham số cụ thể, hãy sửa theo [bảng đối chiếu lỗi tham số](#param-errors) bên dưới.
+
+Khi dùng mô hình Claude mà nội dung lỗi nhắc đến `temperature` hoặc `adaptive thinking` và bạn dùng phần mềm có sẵn: nhiều khả năng phần mềm đang gọi Claude bằng định dạng OpenAI. Hãy chuyển sang kết nối Claude gốc, cấu hình theo [hướng dẫn Claude Code](/vi/tools/claude-code); nếu dùng Magpie, điền thêm địa chỉ tương thích Anthropic, xem [hướng dẫn Magpie](/vi/tools/magpie), rồi mở phiên mới để thử.
+
 <Accordion title="Chi tiết kỹ thuật (có thể bỏ qua)">
 
 400 thường nghĩa là định dạng yêu cầu, tham số hoặc trạng thái phiên không đúng với endpoint hiện tại.
@@ -38,6 +42,36 @@ Lưu nội dung quan trọng rồi thử một tin nhắn ngắn trong hội tho
 Sau khi điều chỉnh cấu hình, hãy thực hiện một kiểm tra ngắn thay vì lặp lại nhiều yêu cầu giống nhau.
 
 </Accordion>
+
+<span id="param-errors"></span>
+
+## Bảng đối chiếu lỗi tham số
+
+**Nếu dùng phần mềm có sẵn như Claude Code, Codex, hãy nâng cấp lên bản mới nhất trước, rồi tạo phiên mới để thử.** Các cách sửa tham số trong bảng dưới chủ yếu dành cho người tự viết chương trình, kết nối qua gateway của công ty hoặc công cụ chuyển đổi. Tìm từ khóa ở cột trái trong nội dung lỗi, rồi sửa theo cột phải.
+
+### Mô hình Claude
+
+| Nội dung lỗi có | Cách sửa |
+| --- | --- |
+| `adaptive thinking`, `thinking.type.enabled` is not supported | Mô hình mới không còn nhận tham số suy nghĩ kiểu `budget_tokens`. Bỏ `thinking`, hoặc đổi thành `{"type":"adaptive"}`, mức độ suy nghĩ đặt bằng `output_config.effort`; không trộn cách viết cũ và mới |
+| `temperature` is deprecated, non-default temperature | Với mô hình Claude mới, xóa `temperature`, `top_p`, `top_k`, không đổi sang giá trị khác |
+| `maximum allowed number of output tokens` | `max_tokens` vượt giới hạn đầu ra của mô hình, hãy giảm xuống. Nội dung suy nghĩ cũng tính vào `max_tokens` |
+| `text content blocks must be non-empty` | Lịch sử có khối văn bản rỗng. Trước khi gửi, xóa các khối `text` rỗng, tin nhắn rỗng hoàn toàn thì bỏ đi; giữ nguyên các khối suy nghĩ |
+| `The final block in an assistant message cannot be thinking` | Câu trả lời trước bị ngắt, lịch sử dừng ở nội dung suy nghĩ. Tạo phiên mới; nếu dùng công cụ chuyển đổi, nâng cấp lên bản mới nhất |
+| `property keys must match`, `does not support oneOf, allOf, or anyOf at the top level` | Định nghĩa công cụ không hợp lệ. Tên tham số chỉ dùng chữ cái tiếng Anh, chữ số và `_` `.` `-`, dài 1–64 ký tự; cấp trên cùng viết thành `{"type":"object","properties":{...}}`. Nếu xuất hiện trong Codex, kiểm tra các công cụ MCP mới thêm gần đây |
+| `Context window is full`, đầu vào vượt giới hạn | Phiên quá dài. Trong Claude Code có thể dùng `/compact` hoặc tạo phiên mới; tắt các công cụ MCP tạm chưa dùng, rút ngắn kết quả công cụ, nén ảnh |
+| `413`, kích thước hoặc số lượng ảnh vượt giới hạn | Nén ảnh, giảm số ảnh mỗi lần gửi, hoặc chia thành nhiều lần; thử lại không giải quyết được |
+
+### Mô hình GPT
+
+| Nội dung lỗi có | Cách sửa |
+| --- | --- |
+| `Invalid value: 'ultra'`, `does not support reasoning effort` | Mức độ suy luận được điền giá trị mà mô hình này không hỗ trợ. Đổi thành một giá trị được liệt kê trong lỗi, ví dụ `high` hoặc `xhigh`; nếu muốn tắt suy luận nhưng mô hình không hỗ trợ `none`, hãy bỏ tham số này để dùng mức mặc định. Với Codex, kiểm tra `model_reasoning_effort` trong `~/.codex/config.toml` |
+| `max_output_tokens` must be at most | Giới hạn đầu ra vượt mức mô hình cho phép, giảm xuống trong phạm vi con số mà lỗi đưa ra |
+| `Supported values are: 'low', 'high', 'auto'` (`detail` của ảnh) | `detail` của ảnh chỉ điền một trong các giá trị được liệt kê trong lỗi; không chắc thì không truyền, đừng truyền chuỗi rỗng |
+| `Unknown parameter: 'input[...]...'` | Yêu cầu có trường mà giao diện không nhận ra, thường là các nhãn nội bộ do chương trình tự thêm. Xóa các trường này trước khi gửi, chỉ giữ trường chính thức; đừng xóa toàn bộ `input` |
+
+Vẫn lỗi thì gửi tên phần mềm, mô hình, thời gian và nội dung lỗi cho hỗ trợ; nếu tự viết chương trình, có thể đính kèm ví dụ yêu cầu đã bỏ khóa.
 
 ## 401 Unauthorized
 
@@ -119,7 +153,7 @@ Nếu một tác vụ dài tiếp tục lỗi trên cùng mô hình, hãy rút n
 
 ## `no available channel` / mô hình hiện không có dịch vụ khả dụng
 
-Kiểm tra nhóm có mô hình đó. Nếu vẫn lỗi, hỏi hỗ trợ; không nạp thêm hoặc tạo khóa chỉ vì lỗi này.
+Kiểm tra nhóm có mô hình đó, và sao chép nguyên văn tên mô hình: chữ hoa chữ thường phải khớp, không thêm tiền tố kiểu `codex/`. Nếu vẫn lỗi, hỏi hỗ trợ; không nạp thêm hoặc tạo khóa chỉ vì lỗi này.
 
 <Accordion title="Chi tiết kỹ thuật (có thể bỏ qua)">
 
@@ -145,9 +179,17 @@ Số yêu cầu đang hoạt động của tài khoản đã đạt giới hạn
 
 Nội dung reasoning đã lưu trong phiên hiện tại không còn xác thực được; điều này hay xảy ra khi tiếp tục phiên dài, trạng thái ứng dụng khách thay đổi hoặc khả năng tương thích thay đổi. Hãy tạo phiên mới, cập nhật ứng dụng khách và tránh tiếp tục cùng một phiên trên nhiều thiết bị.
 
-### `previous_response_id is only supported on Responses WebSocket v2`
+Nếu tự viết chương trình: mỗi hội thoại luôn gửi cùng một `metadata.user_id` (hội thoại mới thì dùng giá trị mới, đừng đổi ở mỗi yêu cầu), nội dung suy nghĩ và chữ ký trong lịch sử thì gửi lại nguyên văn, không chỉnh sửa hay ghép nối.
 
-Ứng dụng khách đang tiếp tục phản hồi cũ qua cách kết nối không được hỗ trợ. Hãy tạo phiên mới, tắt tính năng tiếp tục/tái sử dụng phản hồi thử nghiệm hoặc cập nhật ứng dụng khách.
+### Lỗi liên quan đến `previous_response_id`
+
+Ví dụ `previous_response_id is only supported on Responses WebSocket v2`, `previous_response_id requires an OpenAI API-key account`. Phần mềm hoặc công cụ chuyển đổi ở giữa đang nối tiếp hội thoại theo cách "mã lượt trước + nội dung mới của lượt này", dịch vụ hiện tại không hỗ trợ kiểu nối tiếp này.
+
+Hãy tạo phiên mới, tắt tính năng tiếp tục phiên hoặc tái sử dụng phản hồi thử nghiệm, hoặc cập nhật ứng dụng khách. Nếu tự viết chương trình hoặc gateway: tiếp tục dùng `/v1/responses` nhưng không truyền `previous_response_id`, mỗi lượt gửi toàn bộ lịch sử `input`, gồm cả lệnh gọi công cụ và kết quả. **Đừng chỉ xóa mã mà không bổ sung lịch sử**, nếu không mô hình sẽ mất ngữ cảnh.
+
+### `encrypted content ... could not be verified`
+
+Nội dung suy luận đã mã hóa lưu trước đó không còn xác thực được, phiên cũ thường không thể tiếp tục. Giữ lại phiên cũ; nếu phần mềm hỗ trợ rẽ nhánh, hãy mở nhánh mới từ vị trí trước lần lỗi đầu tiên; vẫn lỗi thì tạo phiên mới, mang mục tiêu và tiến độ sang để làm tiếp. Đừng tự xóa nội dung đã mã hóa, tắt suy nghĩ hoặc sửa dữ liệu phiên.
 
 ### `Content block not found`
 

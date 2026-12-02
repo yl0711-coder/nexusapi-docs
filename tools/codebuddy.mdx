@@ -1,0 +1,113 @@
+---
+title: "CodeBuddy 安装与配置"
+description: "在 CodeBuddy IDE 或命令行添加自定义模型，填完整接口地址和 Key，再发消息测试。"
+---
+
+**本页在 CodeBuddy 里添加 NexusAPI 自定义模型。** CodeBuddy 有 IDE 和命令行（CodeBuddy Code）两种形态，按自己用的那种配置即可。CodeBuddy 自己的账号和 NexusAPI Key 是两套东西，不要混填。
+
+## 1. 准备 Key 和模型
+
+先[创建 Key](/guide/api-key)，再按 Key 的分组，在[模型推荐协议](/developer/model-protocols)里复制推荐 Chat Completions 的模型名称，例如 DeepSeek、GLM、Kimi、Qwen。GPT 模型同样只选推荐 Chat Completions 的；推荐 Responses 的模型不要在这里用。
+
+**CodeBuddy 自定义模型只支持 OpenAI 格式，不建议在这里使用 Claude 模型。** Claude 模型走 OpenAI 格式时缓存很难命中，同样的对话费用会明显偏高。要用 Claude，请改用 [Claude Code](/tools/claude-code)。
+
+## 2. 安装 CodeBuddy
+
+只装自己要用的一种：
+
+- **IDE：** 打开 [CodeBuddy 官网](https://www.codebuddy.cn)下载安装包，按提示安装后启动。
+- **命令行：** 需要 Node.js 18.20 或更高版本。在终端运行下面的命令，装完重开终端，看到版本号再继续。
+
+```bash
+npm install -g @tencent-ai/codebuddy-code
+codebuddy --version
+```
+
+启动时如果提示登录，按提示用 CodeBuddy 账号完成，不要在这里填 NexusAPI Key。
+
+## 3. IDE：添加自定义模型
+
+在对话面板下方点模型选择框，选 **配置自定义模型**，再点添加模型。提供商选 **Custom**，按下表填写：
+
+| 字段 | 填什么 |
+| --- | --- |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
+| API Key | 自己的完整 NexusAPI Key |
+| 模型名称 | 第 1 步复制的模型名称 |
+
+**Base URL 要填完整接口地址**，带 `/v1/chat/completions`；只填到 `/v1` 会调用失败。高级设置里的工具调用、图片输入按模型能力勾选，不确定就先只勾工具调用。点保存，再在模型选择框的 **Custom Models** 里选中刚添加的模型。
+
+## 4. 命令行：编辑 models.json
+
+用户配置文件是 `~/.codebuddy/models.json`（Windows 为 `%USERPROFILE%\.codebuddy\models.json`）。没有就新建；已有先备份，再把下面这一条加进原来的 `models` 数组，不要覆盖已有条目。
+
+<Tabs>
+<Tab title="Windows PowerShell">
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codebuddy" | Out-Null
+notepad "$env:USERPROFILE\.codebuddy\models.json"
+```
+</Tab>
+<Tab title="macOS / Linux">
+```bash
+mkdir -p ~/.codebuddy
+nano ~/.codebuddy/models.json
+```
+</Tab>
+</Tabs>
+
+把 `YOUR_MODEL_ID` 换成第 1 步复制的模型名称，`YOUR_API_KEY` 换成完整 Key，其他保持不变：
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_MODEL_ID",
+      "name": "NexusAPI",
+      "vendor": "OpenAI",
+      "url": "https://nexusapi.link/v1/chat/completions",
+      "apiKey": "YOUR_API_KEY",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_MODEL_ID"
+  ]
+}
+```
+
+- `url` 必须是完整接口地址，以 `/chat/completions` 结尾；只写到 `/v1` 会调用失败。
+- `availableModels` 写了就只显示列出的模型；删掉这一项则显示全部模型。
+- `maxInputTokens`、`maxOutputTokens` 保持示例值即可；不要填得比模型上限更大。
+- 文件含完整 Key，不要提交到代码仓库。macOS / Linux 可运行 `chmod 600 ~/.codebuddy/models.json`，只让自己可读。
+
+保存后 CodeBuddy 会自动重新加载，不用重启。
+
+## 5. 启动并验证
+
+- **IDE：** 在模型选择框里选中刚添加的模型，新建对话。
+- **命令行：** 在项目目录运行 `codebuddy`，输入 `/model` 切到这条模型；也可以用 `codebuddy --model YOUR_MODEL_ID` 启动。
+
+发送“请只回复：连接成功，不要修改文件”。收到完整回复，再到[使用日志](https://nexusapi.link/usage-logs/common)确认本次模型和分组。测试会消耗少量额度。
+
+## 6. 常见卡点
+
+- **提示找不到接口：** 地址没写全，补上 `/v1/chat/completions`。
+- **命令行看不到模型：** `availableModels` 里没有这个 `id`，或文件没放在用户目录。项目里的 `.codebuddy/models.json` 优先级更高，会覆盖用户配置。
+- **提示 401：** Key 不完整、带空格或已停用，重新复制完整 Key。
+- **提示模型不存在：** 这把 Key 的分组没有该模型，按当前分组重新复制模型名称。
+- **工具调用报错：** 这个模型可能不支持工具调用，换一个支持工具调用的模型。
+
+其他报错先看[报错处理](/faq/common-errors)；仍解决不了，把模型设置截图发给客服，遮盖 Key。官方文档：[安装指南](https://www.codebuddy.cn/docs/cli/installation) · [models.json 配置](https://www.codebuddy.cn/docs/cli/models)。按钮名称可能随版本变化。
+
+<span id="switch-back"></span>
+
+## 更换模型或切回原服务
+
+- **换模型：** IDE 编辑这个自定义模型的模型名称；命令行同时修改 `id` 和 `availableModels` 里的名称。新模型必须在当前 Key 分组中可用，参见[换模型步骤](/billing/models-pricing#change-model)。
+- **切回原服务：** 在模型选择框里改选 CodeBuddy 自带的模型。命令行不再需要 NexusAPI 时，删除 `models.json` 里这一条，并删掉或修改 `availableModels`。
+- **换 Key：** 只替换 `apiKey` 或 IDE 里的 API Key，再用新对话验证。
+
+需要换[模型](/billing/models-pricing#change-model)或[分组、Key](/guide/api-key#change-key)？设置没生效，可按[现象检查](/faq/self-check#setup-not-applied)。

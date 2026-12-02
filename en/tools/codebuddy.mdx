@@ -1,0 +1,113 @@
+---
+title: "Install and configure CodeBuddy"
+description: "Add a custom model in the CodeBuddy IDE or CLI, enter the full endpoint URL and key, then send a test message."
+---
+
+**This page adds a NexusAPI custom model in CodeBuddy.** CodeBuddy comes as an IDE and as a command-line tool (CodeBuddy Code); configure the one you use. Your CodeBuddy account and your NexusAPI key are separate; do not mix them up.
+
+## 1. Prepare a key and model
+
+First [create a key](/en/guide/api-key). Then, for your key's group, copy a model name recommended for Chat Completions from [model protocols](/en/developer/model-protocols), such as DeepSeek, GLM, Kimi or Qwen. GPT models too: choose only ones recommended for Chat Completions, not ones recommended for Responses.
+
+**CodeBuddy custom models support only OpenAI format, so Claude models are not recommended here.** When Claude models use OpenAI format, the cache rarely hits, so the same conversation costs noticeably more. To use Claude, use [Claude Code](/en/tools/claude-code) instead.
+
+## 2. Install CodeBuddy
+
+Install only the one you need:
+
+- **IDE:** download the installer from the [CodeBuddy website](https://www.codebuddy.cn), install it as prompted and launch it.
+- **CLI:** requires Node.js 18.20 or later. Run the commands below in a terminal, reopen the terminal after installation, and continue once you see a version number.
+
+```bash
+npm install -g @tencent-ai/codebuddy-code
+codebuddy --version
+```
+
+If you are asked to sign in at startup, follow the prompts with your CodeBuddy account. Do not enter your NexusAPI key there.
+
+## 3. IDE: add a custom model
+
+Click the model selector below the chat panel, choose **Configure custom model** (配置自定义模型), then click to add a model. Choose **Custom** as the provider and fill in the table below:
+
+| Field | What to enter |
+| --- | --- |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
+| API Key | Your complete NexusAPI key |
+| Model name | The model name copied in step 1 |
+
+**Base URL must be the full endpoint URL**, including `/v1/chat/completions`. Entering only up to `/v1` makes calls fail. In advanced settings, check tool calling and image input according to the model's capabilities; if unsure, check only tool calling at first. Click Save, then select the new model under **Custom Models** in the model selector.
+
+## 4. CLI: edit models.json
+
+The user configuration file is `~/.codebuddy/models.json` (Windows: `%USERPROFILE%\.codebuddy\models.json`). Create it if it does not exist. If it exists, back it up first, then add the entry below to the existing `models` array without overwriting existing entries.
+
+<Tabs>
+<Tab title="Windows PowerShell">
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codebuddy" | Out-Null
+notepad "$env:USERPROFILE\.codebuddy\models.json"
+```
+</Tab>
+<Tab title="macOS / Linux">
+```bash
+mkdir -p ~/.codebuddy
+nano ~/.codebuddy/models.json
+```
+</Tab>
+</Tabs>
+
+Replace `YOUR_MODEL_ID` with the model name copied in step 1 and `YOUR_API_KEY` with your complete key. Keep the rest unchanged:
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_MODEL_ID",
+      "name": "NexusAPI",
+      "vendor": "OpenAI",
+      "url": "https://nexusapi.link/v1/chat/completions",
+      "apiKey": "YOUR_API_KEY",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_MODEL_ID"
+  ]
+}
+```
+
+- `url` must be the full endpoint URL ending in `/chat/completions`. Entering only up to `/v1` makes calls fail.
+- If `availableModels` is present, only the listed models are shown; delete it to show all models.
+- Keep the example values for `maxInputTokens` and `maxOutputTokens`. Do not set them higher than the model's limits.
+- The file contains your complete key; do not commit it to a code repository. On macOS / Linux, you can run `chmod 600 ~/.codebuddy/models.json` so only you can read it.
+
+After you save, CodeBuddy reloads it automatically; no restart is needed.
+
+## 5. Start and test
+
+- **IDE:** select the new model in the model selector and start a new conversation.
+- **CLI:** run `codebuddy` in your project folder and enter `/model` to switch to this model. You can also start with `codebuddy --model YOUR_MODEL_ID`.
+
+Send “Reply only: connection successful. Do not modify files.” Check for a complete reply, then confirm the model and group in [Usage Logs](https://nexusapi.link/usage-logs/common). The test uses a little credit.
+
+## 6. Common problems
+
+- **Endpoint not found:** the URL is incomplete; add `/v1/chat/completions`.
+- **CLI does not show the model:** this `id` is missing from `availableModels`, or the file is not in your user folder. A project's `.codebuddy/models.json` takes priority and overrides the user configuration.
+- **401 error:** the key is incomplete, contains spaces or is disabled. Copy the complete key again.
+- **Model does not exist:** this key's group does not include the model. Copy a model name again for your current group.
+- **Tool calling errors:** this model may not support tool calling. Switch to a model that does.
+
+For other errors, check [Common API errors](/en/faq/common-errors) first. If that does not solve it, send support a screenshot of the model settings with the key hidden. Official docs: [Installation guide](https://www.codebuddy.cn/docs/cli/installation) · [models.json configuration](https://www.codebuddy.cn/docs/cli/models). Button labels can vary by version.
+
+<span id="switch-back"></span>
+
+## Change model or switch back
+
+- **Change model:** in the IDE, edit this custom model's model name. In the CLI, change the name in both `id` and `availableModels`. The new model must be available in your key's group; see [change model](/en/billing/models-pricing#change-model).
+- **Switch back:** choose a CodeBuddy built-in model in the model selector. If the CLI no longer needs NexusAPI, delete this entry from `models.json` and delete or update `availableModels`.
+- **Change key:** replace only `apiKey` or the API Key in the IDE, then verify in a new conversation.
+
+Need a different [model](/en/billing/models-pricing#change-model) or [group/key](/en/guide/api-key#change-key)? If settings do not apply, use the [symptom checklist](/en/faq/self-check#setup-not-applied).

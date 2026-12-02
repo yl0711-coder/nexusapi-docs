@@ -1,0 +1,55 @@
+---
+title: "Cài đặt và cấu hình WorkBuddy"
+description: "Thêm mô hình tùy chỉnh trong cài đặt WorkBuddy, điền địa chỉ, khóa và tên mô hình, rồi gửi tin nhắn thử."
+---
+
+**Trang này thêm mô hình tùy chỉnh NexusAPI trong ứng dụng máy tính WorkBuddy.** Mô hình tùy chỉnh của WorkBuddy dùng giao diện tương thích OpenAI. Tài khoản WorkBuddy và khóa NexusAPI là hai thứ khác nhau, không điền lẫn.
+
+## 1. Chuẩn bị khóa và mô hình
+
+[Tạo khóa](/vi/guide/api-key) trước, rồi theo nhóm của khóa, sao chép tên mô hình đề xuất Chat Completions trong [giao thức mô hình đề xuất](/vi/developer/model-protocols), ví dụ DeepSeek, GLM, Kimi, Qwen. Mô hình GPT cũng vậy: chỉ chọn mô hình đề xuất Chat Completions, không dùng mô hình đề xuất Responses ở đây.
+
+**Mô hình tùy chỉnh của WorkBuddy chỉ hỗ trợ định dạng OpenAI, không nên dùng mô hình Claude ở đây.** Khi mô hình Claude đi qua định dạng OpenAI, bộ nhớ đệm (cache) rất khó trúng, cùng một hội thoại sẽ tốn chi phí cao hơn rõ rệt. Muốn dùng Claude, hãy chuyển sang [Claude Code](/vi/tools/claude-code).
+
+## 2. Cài WorkBuddy
+
+Mở [trang chính thức WorkBuddy](https://www.workbuddy.cn), tải bộ cài cho hệ điều hành của bạn rồi cài. Mở ứng dụng và hoàn tất khởi tạo theo trình hướng dẫn. Nếu đã cài, xác nhận giao diện chính mở bình thường rồi tiếp tục.
+
+## 3. Thêm mô hình tùy chỉnh
+
+Bấm **Ảnh đại diện** (头像) ở góc dưới bên trái, vào **Cài đặt** (设置) → **Mô hình** (模型), rồi bấm **Thêm mô hình** (添加模型). Cũng có thể bấm bộ chọn mô hình bên dưới khung hội thoại, ở cuối danh sách chọn **Cấu hình mô hình tùy chỉnh** (配置自定义模型). Nhà cung cấp chọn **Tùy chỉnh / Custom** (自定义 / Custom), điền theo bảng:
+
+| Mục | Điền gì |
+| --- | --- |
+| Địa chỉ giao diện / URL | `https://nexusapi.link/v1` |
+| API Key | Khóa NexusAPI đầy đủ của bạn |
+| Tên mô hình | Tên mô hình đã sao chép ở bước 1 |
+
+**Địa chỉ giao diện chỉ cần điền đến `/v1`**, WorkBuddy mặc định tự bổ sung `/chat/completions`. Không bật công tắc **Giao thức tùy chỉnh** (自定义协议) trong cấu hình nâng cao: khi bật, địa chỉ bạn điền được dùng nguyên văn, không bổ sung nữa, chỉ điền `/v1` sẽ gọi thất bại.
+
+Tên mô hình điền ID mô hình, không phải tên hiển thị trên web. Nếu có các ô tích như gọi công cụ, nhập hình ảnh, hãy tích theo khả năng của mô hình; chưa chắc thì chỉ tích gọi công cụ trước. Điền xong bấm lưu, rồi chọn mô hình vừa thêm trong bộ chọn mô hình. Nếu đã thêm mô hình khác trước đó, không xóa các mục cũ.
+
+Cấu hình và khóa chỉ được lưu trên máy trong `models.json` của WorkBuddy, không gửi file này cho người khác.
+
+## 4. Gửi tin nhắn kiểm tra
+
+Tạo hội thoại mới, gửi “Chỉ trả lời: kết nối thành công. Không sửa file.” Nhận đủ câu trả lời rồi kiểm tra mô hình và nhóm của lượt này trong [nhật ký](https://nexusapi.link/usage-logs/common). Lượt thử này tiêu thụ một lượng nhỏ số dư.
+
+## 5. Lỗi hay gặp
+
+- **Mô hình hiện màu xám, không chọn được:** cấu hình chưa điền đủ; bổ sung địa chỉ, khóa và tên mô hình rồi lưu lại.
+- **Báo không tìm thấy giao diện:** kiểm tra có bật công tắc **Giao thức tùy chỉnh** (自定义协议) không; tắt nó đi, địa chỉ chỉ điền đến `/v1`.
+- **Báo 401 hoặc xác thực thất bại:** khóa không đầy đủ, có khoảng trắng hoặc đã bị tắt; sao chép lại khóa đầy đủ.
+- **Báo mô hình không tồn tại:** tên mô hình phải là ID mô hình; cũng có thể nhóm của khóa không có mô hình đó, hãy sao chép lại theo nhóm hiện tại.
+
+Lỗi khác thì xem trước [Lỗi API thường gặp](/vi/faq/common-errors); vẫn không giải quyết được thì gửi ảnh chụp cài đặt mô hình cho hỗ trợ, nhớ che khóa. Hướng dẫn chính thức: [Cấu hình mô hình WorkBuddy](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model). Tên nút có thể thay đổi theo phiên bản.
+
+<span id="switch-back"></span>
+
+## Đổi mô hình hoặc quay lại dịch vụ cũ
+
+- **Đổi mô hình:** trong trang **Mô hình** của cài đặt, sửa mô hình tùy chỉnh này, đổi tên mô hình rồi lưu. Mô hình mới phải có trong nhóm của khóa hiện tại; xem [đổi mô hình](/vi/billing/models-pricing#change-model).
+- **Quay lại dịch vụ cũ:** trong bộ chọn mô hình, chọn lại mô hình có sẵn của WorkBuddy; nếu không dùng NexusAPI nữa, xóa mô hình tùy chỉnh này trong trang **Mô hình**.
+- **Đổi khóa:** sửa mô hình tùy chỉnh này, thay API Key rồi lưu, sau đó kiểm tra bằng hội thoại mới.
+
+Muốn đổi [mô hình](/vi/billing/models-pricing#change-model) hoặc [nhóm/khóa](/vi/guide/api-key#change-key)? Cấu hình chưa có hiệu lực thì xem [kiểm tra hiện tượng](/vi/faq/self-check#setup-not-applied).

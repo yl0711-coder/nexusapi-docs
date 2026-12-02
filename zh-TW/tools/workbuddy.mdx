@@ -1,0 +1,55 @@
+---
+title: "WorkBuddy 安裝與設定"
+description: "在 WorkBuddy 設定裡新增自訂模型，填位址、Key 和模型名稱，再傳訊息測試。"
+---
+
+**本頁在 WorkBuddy 桌面用戶端裡新增 NexusAPI 自訂模型。** WorkBuddy 自訂模型走 OpenAI 相容介面。WorkBuddy 自己的帳號和 NexusAPI Key 是兩套東西，不要混填。
+
+## 1. 準備 Key 和模型
+
+先[建立 Key](/zh-TW/guide/api-key)，再依 Key 的分組，在[模型推薦協定](/zh-TW/developer/model-protocols)裡複製推薦 Chat Completions 的模型名稱，例如 DeepSeek、GLM、Kimi、Qwen。GPT 模型同樣只選推薦 Chat Completions 的；推薦 Responses 的模型不要在這裡用。
+
+**WorkBuddy 自訂模型只支援 OpenAI 格式，不建議在這裡使用 Claude 模型。** Claude 模型走 OpenAI 格式時快取很難命中，同樣的對話費用會明顯偏高。要用 Claude，請改用 [Claude Code](/zh-TW/tools/claude-code)。
+
+## 2. 安裝 WorkBuddy
+
+開啟 [WorkBuddy 官網](https://www.workbuddy.cn)，下載對應系統的安裝檔並安裝。開啟用戶端，依精靈完成初始化。已經裝過的，確認主畫面能正常開啟再繼續。
+
+## 3. 新增自訂模型
+
+點左下角 **头像**，進入 **设置** → **模型**，再點 **添加模型**。也可以點對話框下方的模型選擇器，在清單底部選 **配置自定义模型**。提供商選 **自定义 / Custom**，依下表填寫：
+
+| 欄位 | 填什麼 |
+| --- | --- |
+| 介面位址 / URL | `https://nexusapi.link/v1` |
+| API Key | 自己的完整 NexusAPI Key |
+| 模型名稱 | 第 1 步複製的模型名稱 |
+
+**介面位址填到 `/v1` 即可**，WorkBuddy 預設會自動補上 `/chat/completions`。不要開啟進階設定裡的 **自定义协议** 開關：開啟後會原樣使用你填的位址，不再補全，只填 `/v1` 會呼叫失敗。
+
+模型名稱填模型 ID，不是網頁上的顯示名稱。如果有工具呼叫、圖片輸入等勾選項，依模型能力勾選，不確定就先只勾工具呼叫。填完點儲存，再在模型選擇器裡選取剛新增的模型。已經新增過其他模型的，不要刪除原有項目。
+
+設定和 Key 只儲存在本機 WorkBuddy 的 `models.json` 裡，不要把這個檔案傳給別人。
+
+## 4. 傳訊息驗證
+
+建立新對話，傳送「請只回覆：連線成功，不要修改檔案」。收到完整回覆，再到[使用日誌](https://nexusapi.link/usage-logs/common)確認本次模型和分組。測試會消耗少量額度。
+
+## 5. 常見卡點
+
+- **模型顯示為灰色、選不了：** 設定沒填完整，補齊位址、Key 和模型名稱再儲存。
+- **提示找不到介面：** 檢查是否開啟了 **自定义协议** 開關；關掉它，位址只填到 `/v1`。
+- **提示 401 或驗證失敗：** Key 不完整、帶空格或已停用，重新複製完整 Key。
+- **提示模型不存在：** 模型名稱要填模型 ID；也可能是這把 Key 的分組沒有該模型，依目前分組重新複製。
+
+其他錯誤先看[錯誤處理](/zh-TW/faq/common-errors)；仍無法解決，把模型設定截圖傳給客服，遮住 Key。官方說明：[WorkBuddy 模型設定](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model)。按鈕名稱可能隨版本變更。
+
+<span id="switch-back"></span>
+
+## 更換模型或切回原服務
+
+- **換模型：** 在設定的 **模型** 頁編輯這個自訂模型，改模型名稱後儲存。新模型必須在目前 Key 分組中可用，見[換模型步驟](/zh-TW/billing/models-pricing#change-model)。
+- **切回原服務：** 在模型選擇器裡改選 WorkBuddy 內建的模型；不再使用 NexusAPI 時，在 **模型** 頁刪除這個自訂模型。
+- **換 Key：** 編輯這個自訂模型，替換 API Key 後儲存，再用新對話驗證。
+
+要換[模型](/zh-TW/billing/models-pricing#change-model)或[分組、Key](/zh-TW/guide/api-key#change-key)？設定未生效可按[現象檢查](/zh-TW/faq/self-check#setup-not-applied)。

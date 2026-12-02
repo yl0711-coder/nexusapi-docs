@@ -1,0 +1,113 @@
+---
+title: "Installer et configurer CodeBuddy"
+description: "Ajoutez un modèle personnalisé dans l'IDE ou la ligne de commande CodeBuddy, renseignez l'adresse complète et la clé, puis envoyez un message de test."
+---
+
+**Cette page ajoute un modèle personnalisé NexusAPI dans CodeBuddy.** CodeBuddy existe en IDE et en ligne de commande (CodeBuddy Code) ; configurez seulement la forme que vous utilisez. Le compte CodeBuddy et la clé NexusAPI sont deux choses distinctes : ne les confondez pas.
+
+## 1. Préparer la clé et le modèle
+
+[Créez d'abord une clé](/fr/guide/api-key), puis, selon le groupe de la clé, copiez dans les [protocoles des modèles](/fr/developer/model-protocols) le nom d'un modèle recommandé pour Chat Completions, par exemple DeepSeek, GLM, Kimi ou Qwen. Il en va de même pour les modèles GPT : choisissez uniquement ceux recommandés pour Chat Completions, pas ceux recommandés pour Responses.
+
+**Les modèles personnalisés de CodeBuddy prennent en charge uniquement le format OpenAI : les modèles Claude y sont déconseillés.** Au format OpenAI, les modèles Claude utilisent rarement le cache et la même conversation coûte nettement plus cher. Pour utiliser Claude, passez plutôt par [Claude Code](/fr/tools/claude-code).
+
+## 2. Installer CodeBuddy
+
+Installez seulement la forme dont vous avez besoin :
+
+- **IDE :** téléchargez le programme d'installation sur le [site officiel de CodeBuddy](https://www.codebuddy.cn), installez-le en suivant les instructions, puis lancez-le.
+- **Ligne de commande :** Node.js 18.20 ou supérieur est requis. Lancez les commandes ci-dessous dans le terminal, rouvrez le terminal après l'installation et continuez une fois le numéro de version affiché.
+
+```bash
+npm install -g @tencent-ai/codebuddy-code
+codebuddy --version
+```
+
+Si une connexion est demandée au démarrage, utilisez votre compte CodeBuddy comme indiqué ; ne saisissez pas la clé NexusAPI à cet endroit.
+
+## 3. IDE : ajouter un modèle personnalisé
+
+Sous le panneau de conversation, cliquez sur le sélecteur de modèle, choisissez **Configurer un modèle personnalisé** (配置自定义模型), puis ajoutez un modèle. Choisissez le fournisseur **Custom** et remplissez selon le tableau ci-dessous :
+
+| Champ | Valeur |
+| --- | --- |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
+| API Key | Votre clé NexusAPI complète |
+| Nom du modèle | Le nom de modèle copié à l'étape 1 |
+
+**La Base URL doit être l'adresse complète de l'interface**, avec `/v1/chat/completions` ; s'arrêter à `/v1` fait échouer les appels. Dans les réglages avancés, cochez l'appel d'outils et l'entrée d'images selon les capacités du modèle ; en cas de doute, cochez seulement l'appel d'outils. Cliquez sur Enregistrer, puis sélectionnez le modèle ajouté sous **Custom Models** dans le sélecteur de modèle.
+
+## 4. Ligne de commande : modifier models.json
+
+Le fichier de configuration utilisateur est `~/.codebuddy/models.json` (sous Windows : `%USERPROFILE%\.codebuddy\models.json`). Créez-le s'il n'existe pas ; s'il existe, sauvegardez-le d'abord, puis ajoutez l'entrée ci-dessous au tableau `models` existant sans écraser les entrées présentes.
+
+<Tabs>
+<Tab title="Windows PowerShell">
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codebuddy" | Out-Null
+notepad "$env:USERPROFILE\.codebuddy\models.json"
+```
+</Tab>
+<Tab title="macOS / Linux">
+```bash
+mkdir -p ~/.codebuddy
+nano ~/.codebuddy/models.json
+```
+</Tab>
+</Tabs>
+
+Remplacez `YOUR_MODEL_ID` par le nom de modèle copié à l'étape 1 et `YOUR_API_KEY` par votre clé complète ; ne changez pas le reste :
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_MODEL_ID",
+      "name": "NexusAPI",
+      "vendor": "OpenAI",
+      "url": "https://nexusapi.link/v1/chat/completions",
+      "apiKey": "YOUR_API_KEY",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_MODEL_ID"
+  ]
+}
+```
+
+- `url` doit être l'adresse complète de l'interface, terminée par `/chat/completions` ; s'arrêter à `/v1` fait échouer les appels.
+- Avec `availableModels`, seuls les modèles listés sont affichés ; sans cette entrée, tous les modèles sont affichés.
+- Gardez les valeurs d'exemple de `maxInputTokens` et `maxOutputTokens` ; ne dépassez pas les limites du modèle.
+- Le fichier contient la clé complète : ne le validez pas dans un dépôt de code. Sous macOS / Linux, vous pouvez lancer `chmod 600 ~/.codebuddy/models.json` pour qu'il soit lisible par vous seul.
+
+Après l'enregistrement, CodeBuddy recharge automatiquement la configuration, sans redémarrage.
+
+## 5. Démarrer et tester
+
+- **IDE :** sélectionnez le modèle ajouté dans le sélecteur de modèle et créez une conversation.
+- **Ligne de commande :** dans le dossier du projet, lancez `codebuddy`, puis saisissez `/model` pour passer à ce modèle ; vous pouvez aussi démarrer avec `codebuddy --model YOUR_MODEL_ID`.
+
+Envoyez « Réponds seulement : connexion réussie. Ne modifie aucun fichier. » Après une réponse complète, vérifiez le modèle et le groupe de cet appel dans les [journaux](https://nexusapi.link/usage-logs/common). Le test consomme un peu de crédit.
+
+## 6. Blocages courants
+
+- **Interface introuvable :** l'adresse est incomplète ; ajoutez `/v1/chat/completions`.
+- **Modèle absent en ligne de commande :** cet `id` ne figure pas dans `availableModels`, ou le fichier n'est pas dans le dossier utilisateur. Le fichier `.codebuddy/models.json` du projet est prioritaire et remplace la configuration utilisateur.
+- **Erreur 401 :** clé incomplète, avec des espaces ou désactivée ; recopiez la clé complète.
+- **Modèle inexistant :** le groupe de la clé ne propose pas ce modèle ; recopiez un nom de modèle du groupe actuel.
+- **Erreur d'appel d'outils :** ce modèle ne prend peut-être pas en charge l'appel d'outils. Choisissez un modèle qui le prend en charge.
+
+Pour les autres erreurs, consultez d'abord les [erreurs API courantes](/fr/faq/common-errors) ; si le problème persiste, envoyez une capture des réglages du modèle au support en masquant la clé. Documentation officielle : [guide d'installation](https://www.codebuddy.cn/docs/cli/installation) · [configuration de models.json](https://www.codebuddy.cn/docs/cli/models). Les libellés des boutons peuvent varier selon la version.
+
+<span id="switch-back"></span>
+
+## Changer de modèle ou revenir au service précédent
+
+- **Changer de modèle :** dans l'IDE, modifiez le nom du modèle de ce modèle personnalisé ; en ligne de commande, modifiez à la fois `id` et le nom dans `availableModels`. Le modèle doit être disponible dans le groupe de la clé ; voir [changer de modèle](/fr/billing/models-pricing#change-model).
+- **Revenir au service précédent :** choisissez un modèle intégré de CodeBuddy dans le sélecteur de modèle. Si la ligne de commande n'a plus besoin de NexusAPI, supprimez cette entrée de `models.json` et supprimez ou modifiez `availableModels`.
+- **Changer de clé :** remplacez seulement `apiKey` ou l'API Key dans l'IDE, puis vérifiez avec une nouvelle conversation.
+
+Pour changer de [modèle](/fr/billing/models-pricing#change-model) ou de [groupe/clé](/fr/guide/api-key#change-key), suivez les étapes dédiées. Configuration sans effet ? Consultez les [symptômes](/fr/faq/self-check#setup-not-applied).

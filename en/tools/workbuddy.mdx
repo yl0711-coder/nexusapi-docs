@@ -1,0 +1,55 @@
+---
+title: "Install and configure WorkBuddy"
+description: "Add a custom model in WorkBuddy settings, enter the URL, key and model name, then send a test message."
+---
+
+**This page adds a NexusAPI custom model in the WorkBuddy desktop app.** WorkBuddy custom models use an OpenAI-compatible endpoint. Your WorkBuddy account and your NexusAPI key are separate; do not mix them up.
+
+## 1. Prepare a key and model
+
+First [create a key](/en/guide/api-key). Then, for your key's group, copy a model name recommended for Chat Completions from [model protocols](/en/developer/model-protocols), such as DeepSeek, GLM, Kimi or Qwen. GPT models too: choose only ones recommended for Chat Completions, not ones recommended for Responses.
+
+**WorkBuddy custom models support only OpenAI format, so Claude models are not recommended here.** When Claude models use OpenAI format, the cache rarely hits, so the same conversation costs noticeably more. To use Claude, use [Claude Code](/en/tools/claude-code) instead.
+
+## 2. Install WorkBuddy
+
+Open the [WorkBuddy website](https://www.workbuddy.cn), download the installer for your system and install it. Open the app and complete the setup wizard. If it is already installed, confirm that the main window opens normally before continuing.
+
+## 3. Add a custom model
+
+Click your **avatar** (头像) at the bottom left, go to **Settings** (设置) → **Models** (模型), then click **Add model** (添加模型). You can also click the model selector below the chat box and choose **Configure custom model** (配置自定义模型) at the bottom of the list. Choose **Custom** (自定义 / Custom) as the provider and fill in the table below:
+
+| Field | What to enter |
+| --- | --- |
+| Endpoint URL / URL | `https://nexusapi.link/v1` |
+| API Key | Your complete NexusAPI key |
+| Model name | The model name copied in step 1 |
+
+**Enter the URL only up to `/v1`.** By default, WorkBuddy automatically appends `/chat/completions`. Do not turn on the **Custom protocol** (自定义协议) toggle in advanced settings: when it is on, WorkBuddy uses your URL exactly as entered without completing it, and a URL ending at `/v1` makes calls fail.
+
+Enter the model ID as the model name, not the display name on the website. If there are options such as tool calling or image input, check them according to the model's capabilities; if unsure, check only tool calling at first. Click Save, then select the new model in the model selector. If you have added other models before, do not delete the existing entries.
+
+The settings and key are stored only on your computer in WorkBuddy's `models.json`. Do not send this file to others.
+
+## 4. Send a test message
+
+Start a new conversation and send “Reply only: connection successful. Do not modify files.” Check for a complete reply, then confirm the model and group in [Usage Logs](https://nexusapi.link/usage-logs/common). The test uses a little credit.
+
+## 5. Common problems
+
+- **Model is grayed out and cannot be selected:** the configuration is incomplete. Fill in the URL, key and model name, then save.
+- **Endpoint not found:** check whether the **Custom protocol** toggle is on. Turn it off and enter the URL only up to `/v1`.
+- **401 or authentication error:** the key is incomplete, contains spaces or is disabled. Copy the complete key again.
+- **Model does not exist:** enter the model ID as the model name. This key's group may also not include the model; copy one again for your current group.
+
+For other errors, check [Common API errors](/en/faq/common-errors) first. If that does not solve it, send support a screenshot of the model settings with the key hidden. Official guide: [WorkBuddy model configuration](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model). Button labels can vary by version.
+
+<span id="switch-back"></span>
+
+## Change model or switch back
+
+- **Change model:** on the **Models** page in settings, edit this custom model, change the model name and save. The new model must be available in your key's group; see [change model](/en/billing/models-pricing#change-model).
+- **Switch back:** choose a WorkBuddy built-in model in the model selector. When you no longer use NexusAPI, delete this custom model on the **Models** page.
+- **Change key:** edit this custom model, replace the API Key and save, then verify in a new conversation.
+
+Need a different [model](/en/billing/models-pricing#change-model) or [group/key](/en/guide/api-key#change-key)? If settings do not apply, use the [symptom checklist](/en/faq/self-check#setup-not-applied).

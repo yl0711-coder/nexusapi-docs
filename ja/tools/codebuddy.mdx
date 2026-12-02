@@ -1,0 +1,113 @@
+---
+title: "CodeBuddyのインストールと設定"
+description: "CodeBuddyのIDEまたはコマンドラインでカスタムモデルを追加し、完全なエンドポイントとキーを入力してからメッセージでテストします。"
+---
+
+**このページでは、CodeBuddyにNexusAPIのカスタムモデルを追加します。** CodeBuddyにはIDEとコマンドライン（CodeBuddy Code）の2つの形態があり、使う方だけ設定すれば十分です。CodeBuddy自身のアカウントとNexusAPIキーは別物なので、混同して入力しないでください。
+
+## 1. キーとモデルを準備
+
+先に[キーを作成](/ja/guide/api-key)し、キーのグループに合わせて[推奨プロトコル](/ja/developer/model-protocols)からChat Completions推奨のモデル名をコピーします。例：DeepSeek、GLM、Kimi、Qwen。GPTモデルも同様に、Chat Completions推奨のものだけを選び、Responses推奨のモデルはここでは使わないでください。
+
+**CodeBuddyのカスタムモデルはOpenAI形式のみ対応のため、ここでClaudeモデルを使うことは推奨しません。** ClaudeモデルをOpenAI形式で使うとキャッシュがほとんどヒットせず、同じ会話でも料金が明らかに高くなります。Claudeを使う場合は [Claude Code](/ja/tools/claude-code) を利用してください。
+
+## 2. CodeBuddyをインストール
+
+使う方だけをインストールします：
+
+- **IDE：** [CodeBuddy公式サイト](https://www.codebuddy.cn)からインストーラーをダウンロードし、案内どおりにインストールして起動します。
+- **コマンドライン：** Node.js 18.20以降が必要です。ターミナルで次のコマンドを実行し、インストール後にターミナルを開き直して、バージョン番号が表示されたら次へ進みます。
+
+```bash
+npm install -g @tencent-ai/codebuddy-code
+codebuddy --version
+```
+
+起動時にログインを求められたら、案内に従ってCodeBuddyアカウントでログインします。ここにNexusAPIキーを入力しないでください。
+
+## 3. IDE：カスタムモデルを追加
+
+チャットパネル下部のモデル選択欄をクリックし、**カスタムモデルを設定**（配置自定义模型）を選んで、モデルを追加します。プロバイダーは **Custom** を選び、次の表どおりに入力します：
+
+| 項目 | 入力内容 |
+| --- | --- |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
+| API Key | 自分の完全なNexusAPIキー |
+| モデル名 | 手順1でコピーしたモデル名 |
+
+**Base URLには完全なエンドポイントを入力します。** `/v1/chat/completions` まで含めてください。`/v1` までだと呼び出しに失敗します。詳細設定のツール呼び出し・画像入力はモデルの能力に合わせてチェックし、不明ならまずツール呼び出しだけをチェックします。保存したら、モデル選択欄の **Custom Models** で追加したモデルを選びます。
+
+## 4. コマンドライン：models.jsonを編集
+
+ユーザー設定ファイルは `~/.codebuddy/models.json`（Windowsは `%USERPROFILE%\.codebuddy\models.json`）です。なければ新規作成します。既にある場合は先にバックアップし、次の1件を既存の `models` 配列に追加します。既存の項目は上書きしないでください。
+
+<Tabs>
+<Tab title="Windows PowerShell">
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codebuddy" | Out-Null
+notepad "$env:USERPROFILE\.codebuddy\models.json"
+```
+</Tab>
+<Tab title="macOS / Linux">
+```bash
+mkdir -p ~/.codebuddy
+nano ~/.codebuddy/models.json
+```
+</Tab>
+</Tabs>
+
+`YOUR_MODEL_ID` を手順1でコピーしたモデル名に、`YOUR_API_KEY` を自分のキーの全文に置き換えます。ほかは変えません：
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_MODEL_ID",
+      "name": "NexusAPI",
+      "vendor": "OpenAI",
+      "url": "https://nexusapi.link/v1/chat/completions",
+      "apiKey": "YOUR_API_KEY",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_MODEL_ID"
+  ]
+}
+```
+
+- `url` は完全なエンドポイントで、`/chat/completions` で終わる必要があります。`/v1` までだと呼び出しに失敗します。
+- `availableModels` を書くと、記載したモデルだけが表示されます。この項目を削除すると全モデルが表示されます。
+- `maxInputTokens`、`maxOutputTokens` は例の値のままで構いません。モデルの上限より大きくしないでください。
+- ファイルにはキーの全文が含まれるため、コードリポジトリにコミットしないでください。macOS / Linuxでは `chmod 600 ~/.codebuddy/models.json` を実行すると自分だけが読み取れます。
+
+保存するとCodeBuddyが自動で再読み込みするため、再起動は不要です。
+
+## 5. 起動して確認
+
+- **IDE：** モデル選択欄で追加したモデルを選び、新しい会話を作ります。
+- **コマンドライン：** プロジェクトのディレクトリで `codebuddy` を実行し、`/model` でこのモデルに切り替えます。`codebuddy --model YOUR_MODEL_ID` で起動することもできます。
+
+「接続成功、とだけ返信し、ファイルを変更しないでください」と送ります。完全な返信を受け取ったら、[利用履歴](https://nexusapi.link/usage-logs/common)で今回のモデルとグループを確認します。テストは少量のクレジットを使います。
+
+## 6. よくあるつまずき
+
+- **エンドポイントが見つからないと表示される：** アドレスが不完全です。`/v1/chat/completions` を補います。
+- **コマンドラインでモデルが表示されない：** `availableModels` にこの `id` がないか、ファイルがユーザーディレクトリにありません。プロジェクト内の `.codebuddy/models.json` の方が優先度が高く、ユーザー設定を上書きします。
+- **401と表示される：** キーが不完全、空白を含む、または無効化されています。完全なキーをコピーし直します。
+- **モデルが存在しないと表示される：** このキーのグループにそのモデルがありません。現在のグループに合わせてモデル名をコピーし直します。
+- **ツール呼び出しでエラーになる：** このモデルはツール呼び出しに対応していない可能性があります。対応しているモデルに切り替えます。
+
+その他のエラーはまず[よくある API エラー](/ja/faq/common-errors)を確認してください。解決しない場合はモデル設定のスクリーンショットをサポートへ送ってください。キーは隠します。公式ドキュメント：[インストールガイド](https://www.codebuddy.cn/docs/cli/installation) · [models.jsonの設定](https://www.codebuddy.cn/docs/cli/models)。ボタン名はバージョンによって異なる場合があります。
+
+<span id="switch-back"></span>
+
+## モデル変更や元のサービスへの切り替え
+
+- **モデル変更：** IDEではこのカスタムモデルのモデル名を編集します。コマンドラインでは `id` と `availableModels` 内の名前を両方変更します。新しいモデルは現在のキーのグループで利用できる必要があります。[モデル変更](/ja/billing/models-pricing#change-model)参照。
+- **元のサービスに戻す：** モデル選択欄でCodeBuddy標準のモデルを選び直します。コマンドラインでNexusAPIが不要になったら、`models.json` のこの1件を削除し、`availableModels` も削除または修正します。
+- **キー変更：** `apiKey` またはIDEのAPI Keyだけを置き換え、新しい会話で確認します。
+
+[モデル変更](/ja/billing/models-pricing#change-model)や[グループ・キー変更](/ja/guide/api-key#change-key)の手順も参照できます。設定が反映されなければ[症状別確認](/ja/faq/self-check#setup-not-applied)へ。

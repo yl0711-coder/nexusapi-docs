@@ -33,6 +33,9 @@ Trouvez votre question et suivez la réponse. En cas de doute, envoyez une captu
 - **Une requête en erreur peut-elle être facturée ?**<br />
   L’erreur seule ne permet pas de conclure. Consultez le coût du journal correspondant et faites vérifier la capture en cas de doute.
 
+- **Un modèle Claude coûte beaucoup plus que prévu ?**<br />
+  Vérifiez d'abord si l'application appelle Claude au format OpenAI : le cache est alors rarement utilisé. Pour Claude Code et CC Switch, il suffit de suivre les guides ; Magpie doit avoir l'adresse compatible Anthropic ; CodeBuddy et WorkBuddy ne prennent en charge que le format OpenAI, donc pour Claude passez plutôt par [Claude Code](/fr/tools/claude-code).
+
 - **Pourquoi le solde est-il suffisant mais la clé refuse-t-elle ?**<br />
   Vérifiez le solde, la limite et l’expiration de la clé. Contactez le support avant de recharger à nouveau si nécessaire.
 
@@ -40,6 +43,9 @@ Trouvez votre question et suivez la réponse. En cas de doute, envoyez une captu
 
 - **Que signifient 400, 401, 429, 500, 502, 503, 504 ou 524 ?**<br />
   Trouvez le même message dans le [guide des erreurs](/fr/faq/common-errors) et suivez les étapes.
+
+- **Erreur 400 indiquant qu'un paramètre n'est pas pris en charge ou a une valeur incorrecte ?**<br />
+  Cherchez le mot-clé de l'erreur dans le [tableau des erreurs de paramètres](/fr/faq/common-errors#param-errors) et appliquez la correction. Avec une application prête à l'emploi, mettez-la d'abord à jour vers la dernière version, puis ouvrez une nouvelle session.
 
 - **Une longue conversation ne fonctionne plus ?**<br />
   Sauvegardez les informations importantes, ouvrez une nouvelle conversation et testez un seul message court. Ce test peut consommer des crédits.

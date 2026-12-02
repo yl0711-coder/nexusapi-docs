@@ -30,13 +30,34 @@ test('customer journeys have unique, stable anchor targets in every language', (
 
 test('home and client guides link directly to changing and troubleshooting', () => {
   for (const locale of locales) {
-    for (const page of ['index', 'tools/claude-code', 'tools/codex-cli', 'tools/cursor-vscode']) {
+    for (const page of ['index', 'tools/claude-code', 'tools/codex-cli', 'tools/cursor-vscode', 'tools/magpie', 'tools/codebuddy', 'tools/workbuddy']) {
       const source = read(locale, page);
       for (const [target, id] of destinations.slice(0, 3)) {
         assert.ok(source.includes(`](${route(locale, target)}#${id})`), `${locale}/${page}: ${target}`);
       }
     }
     assert.ok(read(locale, 'tools/cc-switch').includes(`](${route(locale, 'billing/models-pricing')}#change-model)`));
+  }
+});
+
+test('third-party client guides keep Claude on its native protocol', () => {
+  for (const locale of locales) {
+    const magpie = read(locale, 'tools/magpie');
+    assert.ok(magpie.includes('`https://nexusapi.link`'), `${locale}: Magpie Anthropic URL`);
+    assert.ok(magpie.includes('`https://nexusapi.link/v1`'), `${locale}: Magpie OpenAI URL`);
+    assert.equal(magpie.split('id="switch-back"').length - 1, 1, `${locale}: Magpie switch-back`);
+    for (const page of ['tools/codebuddy', 'tools/workbuddy']) {
+      const source = read(locale, page);
+      assert.ok(source.includes(`](${route(locale, 'developer/model-protocols')})`), `${locale}/${page}: protocol list`);
+      assert.ok(source.includes(`](${route(locale, 'tools/claude-code')})`), `${locale}/${page}: Claude Code alternative`);
+      assert.equal(source.split('id="switch-back"').length - 1, 1, `${locale}/${page}: switch-back`);
+    }
+    for (const page of ['tools/index', 'guide/quick-start', 'guide/integration-overview']) {
+      const source = read(locale, page);
+      for (const tool of ['magpie', 'codebuddy', 'workbuddy']) {
+        assert.ok(source.includes(`](${route(locale, `tools/${tool}`)})`), `${locale}/${page}: ${tool}`);
+      }
+    }
   }
 });
 

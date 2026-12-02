@@ -25,6 +25,10 @@ When asking for help, provide a redacted request example, model name, and Reques
 
 Save important content and try one short message in a new conversation. If it fails, send support the app, model and screenshot.
 
+If the error text names a specific parameter, fix it using the [parameter error reference](#param-errors) below.
+
+With a Claude model, if the error text mentions `temperature` or `adaptive thinking` and you use a ready-made app, the app is most likely calling Claude in OpenAI format. Switch to native Claude access and configure it with the [Claude Code guide](/en/tools/claude-code). If you use Magpie, add the Anthropic-compatible URL as described in the [Magpie guide](/en/tools/magpie), then test in a new session.
+
 <Accordion title="Technical details (optional)">
 
 A 400 usually means that the request shape, a parameter, or session state is not valid for the current endpoint.
@@ -40,6 +44,36 @@ Check in this order:
 After correcting the likely cause, send one minimal request to verify it.
 
 </Accordion>
+
+<span id="param-errors"></span>
+
+## Parameter error reference
+
+**If you use a ready-made app such as Claude Code or Codex, update it to the latest version first, then test in a new session.** The parameter fixes below are mainly for people who write their own programs or connect through a company gateway or conversion tool. Find the keyword from the left column in the error text and apply the fix on the right.
+
+### Claude models
+
+| Error text contains | How to fix |
+| --- | --- |
+| `adaptive thinking`, `thinking.type.enabled` is not supported | Newer models no longer accept `budget_tokens`-style thinking parameters. Remove `thinking` or change it to `{"type":"adaptive"}`, and set thinking effort with `output_config.effort`. Do not mix the old and new forms |
+| `temperature` is deprecated, non-default temperature | For newer Claude models, remove `temperature`, `top_p` and `top_k`; do not change them to other values |
+| `maximum allowed number of output tokens` | `max_tokens` exceeds the model's output limit; lower it. Thinking content also counts toward `max_tokens` |
+| `text content blocks must be non-empty` | The history contains an empty text block. Before sending, remove empty `text` blocks and drop messages that are entirely empty; keep thinking blocks unchanged |
+| `The final block in an assistant message cannot be thinking` | The previous reply was interrupted and the history ends on thinking content. Start a new session; if you use a conversion tool, update it to the latest version |
+| `property keys must match`, `does not support oneOf, allOf, or anyOf at the top level` | A tool definition is invalid. Parameter names may use only English letters, digits and `_` `.` `-`, 1–64 characters long; write the top level as `{"type":"object","properties":{...}}`. If this appears in Codex, check recently added MCP tools |
+| `Context window is full`, input exceeds the limit | The session is too long. In Claude Code, use `/compact` or start a new session; turn off MCP tools you do not need right now, shorten tool results and compress images |
+| `413`, image size or count exceeds the limit | Compress images, send fewer images at once, or send them in several batches; retrying will not help |
+
+### GPT models
+
+| Error text contains | How to fix |
+| --- | --- |
+| `Invalid value: 'ultra'`, `does not support reasoning effort` | The reasoning effort is set to a value this model does not support. Change it to one of the values listed in the error, such as `high` or `xhigh`; if you want reasoning off but the model does not support `none`, omit the parameter to use the default effort. In Codex, check `model_reasoning_effort` in `~/.codex/config.toml` |
+| `max_output_tokens` must be at most | The output limit exceeds what the model allows; lower it to within the value given in the error |
+| `Supported values are: 'low', 'high', 'auto'` (image `detail`) | Set image `detail` to one of the values listed in the error; if unsure, omit it. Do not send an empty string |
+| `Unknown parameter: 'input[...]...'` | The request contains fields the endpoint does not recognize, often internal markers added by your own program. Remove these fields before sending and keep only official fields; do not delete the whole `input` |
+
+If the error persists, send support the app name, model, time and error text. If you wrote your own program, you can attach a request example with the key removed.
 
 ## 401 Unauthorized
 
@@ -121,7 +155,7 @@ When the same model fails repeatedly, pause additional long tasks, preserve the 
 
 ## `no available channel` / no current service for this model
 
-Check that your group lists the model in Model Square. If the error persists, contact support; do not top up or create keys just for this error.
+Check that your group lists the model in Model Square, and copy the model name exactly: the case must match, and do not add a prefix such as `codex/`. If the error persists, contact support; do not top up or create keys just for this error.
 
 <Accordion title="Technical details (optional)">
 
@@ -147,9 +181,17 @@ The account already has the maximum number of active requests. Wait for existing
 
 Saved reasoning content in the current session can no longer be verified. This often occurs when a long session is resumed, the client state changes, or compatibility changes. Start a new session, update the client, and avoid continuing the same session across multiple devices. Repeating the original session usually does not recover it.
 
-### `previous_response_id is only supported on Responses WebSocket v2`
+If you write your own program: send the same `metadata.user_id` for every request in a conversation (use a new value for a new conversation; do not change it on every request), and pass thinking content and signatures in the history back unchanged, without editing or merging them.
 
-The client is continuing a prior response over an unsupported connection method. Start a new session, turn off experimental session continuation or response reuse, or update the client.
+### `previous_response_id` errors
+
+For example, `previous_response_id is only supported on Responses WebSocket v2` or `previous_response_id requires an OpenAI API-key account`. The app, or a conversion tool in between, continues the conversation by sending "the previous response ID plus this turn's new content", and the current service does not support this kind of continuation.
+
+Start a new session, turn off experimental session continuation or response reuse, or update the client. If you write your own program or gateway: keep using `/v1/responses`, but do not send `previous_response_id`; send the full `input` history every turn, including tool calls and results. **Do not just remove the ID without adding the history back**, or the model will lose context.
+
+### `encrypted content ... could not be verified`
+
+Previously saved encrypted reasoning content can no longer be verified, and the original session usually cannot continue. Keep the original session. If the app supports branching, start a branch from a point before the first error; if that still fails, start a new session and carry over the goal and progress. Do not manually delete encrypted content, turn off thinking or edit session data.
 
 ### `Content block not found`
 

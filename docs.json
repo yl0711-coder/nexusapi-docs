@@ -166,7 +166,10 @@
               "tools/claude-code",
               "tools/codex-cli",
               "tools/cc-switch",
-              "tools/cursor-vscode"
+              "tools/magpie",
+              "tools/cursor-vscode",
+              "tools/codebuddy",
+              "tools/workbuddy"
             ]
           },
           {
@@ -274,7 +277,10 @@
               "zh-TW/tools/claude-code",
               "zh-TW/tools/codex-cli",
               "zh-TW/tools/cc-switch",
-              "zh-TW/tools/cursor-vscode"
+              "zh-TW/tools/magpie",
+              "zh-TW/tools/cursor-vscode",
+              "zh-TW/tools/codebuddy",
+              "zh-TW/tools/workbuddy"
             ]
           },
           {
@@ -382,7 +388,10 @@
               "en/tools/claude-code",
               "en/tools/codex-cli",
               "en/tools/cc-switch",
-              "en/tools/cursor-vscode"
+              "en/tools/magpie",
+              "en/tools/cursor-vscode",
+              "en/tools/codebuddy",
+              "en/tools/workbuddy"
             ]
           },
           {
@@ -490,7 +499,10 @@
               "fr/tools/claude-code",
               "fr/tools/codex-cli",
               "fr/tools/cc-switch",
-              "fr/tools/cursor-vscode"
+              "fr/tools/magpie",
+              "fr/tools/cursor-vscode",
+              "fr/tools/codebuddy",
+              "fr/tools/workbuddy"
             ]
           },
           {
@@ -598,7 +610,10 @@
               "ja/tools/claude-code",
               "ja/tools/codex-cli",
               "ja/tools/cc-switch",
-              "ja/tools/cursor-vscode"
+              "ja/tools/magpie",
+              "ja/tools/cursor-vscode",
+              "ja/tools/codebuddy",
+              "ja/tools/workbuddy"
             ]
           },
           {
@@ -706,7 +721,10 @@
               "ru/tools/claude-code",
               "ru/tools/codex-cli",
               "ru/tools/cc-switch",
-              "ru/tools/cursor-vscode"
+              "ru/tools/magpie",
+              "ru/tools/cursor-vscode",
+              "ru/tools/codebuddy",
+              "ru/tools/workbuddy"
             ]
           },
           {
@@ -814,7 +832,10 @@
               "vi/tools/claude-code",
               "vi/tools/codex-cli",
               "vi/tools/cc-switch",
-              "vi/tools/cursor-vscode"
+              "vi/tools/magpie",
+              "vi/tools/cursor-vscode",
+              "vi/tools/codebuddy",
+              "vi/tools/workbuddy"
             ]
           },
           {

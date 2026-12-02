@@ -33,6 +33,9 @@ Find your question and follow the answer. If unsure, send support an error scree
 - **Can a failed request be charged?**<br />
   The error alone does not establish the charge. Check Cost in the matching log; ask support to review the screenshot if unsure.
 
+- **Why does a Claude model cost much more than expected?**<br />
+  First check whether the app calls Claude in OpenAI format, which rarely hits the cache. Claude Code and CC Switch only need to be configured as the guides describe; Magpie needs the Anthropic-compatible URL; CodeBuddy and WorkBuddy support only OpenAI format, so for Claude use [Claude Code](/en/tools/claude-code) instead.
+
 - **Why is the balance normal but the key says insufficient credit?**<br />
   Check wallet credit, key limit and expiry. If still unclear, contact support before topping up again.
 
@@ -40,6 +43,9 @@ Find your question and follow the answer. If unsure, send support an error scree
 
 - **What do 400, 401, 429, 500, 502, 503, 504, or 524 mean?**<br />
   Find the matching message in the [error guide](/en/faq/common-errors) and follow its steps.
+
+- **400 error saying a parameter is not supported or has an invalid value?**<br />
+  Find the keyword from the error in the [parameter error reference](/en/faq/common-errors#param-errors) and apply the fix. If you use a ready-made app, update it to the latest version first, then start a new session.
 
 - **Why can a long conversation no longer continue?**<br />
   Save important content, start a new conversation and try one short message. Do not retry repeatedly; the test may use credit.

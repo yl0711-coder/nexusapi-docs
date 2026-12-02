@@ -1,0 +1,113 @@
+---
+title: "Cài đặt và cấu hình CodeBuddy"
+description: "Thêm mô hình tùy chỉnh trong CodeBuddy IDE hoặc dòng lệnh, điền địa chỉ giao diện đầy đủ và khóa, rồi gửi tin nhắn thử."
+---
+
+**Trang này thêm mô hình tùy chỉnh NexusAPI trong CodeBuddy.** CodeBuddy có hai dạng: IDE và dòng lệnh (CodeBuddy Code); cấu hình theo dạng bạn dùng. Tài khoản CodeBuddy và khóa NexusAPI là hai thứ khác nhau, không điền lẫn.
+
+## 1. Chuẩn bị khóa và mô hình
+
+[Tạo khóa](/vi/guide/api-key) trước, rồi theo nhóm của khóa, sao chép tên mô hình đề xuất Chat Completions trong [giao thức mô hình đề xuất](/vi/developer/model-protocols), ví dụ DeepSeek, GLM, Kimi, Qwen. Mô hình GPT cũng vậy: chỉ chọn mô hình đề xuất Chat Completions, không dùng mô hình đề xuất Responses ở đây.
+
+**Mô hình tùy chỉnh của CodeBuddy chỉ hỗ trợ định dạng OpenAI, không nên dùng mô hình Claude ở đây.** Khi mô hình Claude đi qua định dạng OpenAI, bộ nhớ đệm (cache) rất khó trúng, cùng một hội thoại sẽ tốn chi phí cao hơn rõ rệt. Muốn dùng Claude, hãy chuyển sang [Claude Code](/vi/tools/claude-code).
+
+## 2. Cài CodeBuddy
+
+Chỉ cài dạng bạn cần dùng:
+
+- **IDE:** mở [trang chính thức CodeBuddy](https://www.codebuddy.cn) tải bộ cài, cài theo hướng dẫn rồi khởi động.
+- **Dòng lệnh:** cần Node.js 18.20 trở lên. Chạy lệnh dưới đây trong terminal, cài xong mở lại terminal, thấy số phiên bản rồi mới tiếp tục.
+
+```bash
+npm install -g @tencent-ai/codebuddy-code
+codebuddy --version
+```
+
+Nếu khi khởi động được yêu cầu đăng nhập, hãy đăng nhập bằng tài khoản CodeBuddy theo hướng dẫn, không điền khóa NexusAPI ở đây.
+
+## 3. IDE: thêm mô hình tùy chỉnh
+
+Bấm ô chọn mô hình bên dưới bảng hội thoại, chọn **Cấu hình mô hình tùy chỉnh** (配置自定义模型), rồi bấm thêm mô hình. Nhà cung cấp chọn **Custom**, điền theo bảng:
+
+| Mục | Điền gì |
+| --- | --- |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
+| API Key | Khóa NexusAPI đầy đủ của bạn |
+| Tên mô hình | Tên mô hình đã sao chép ở bước 1 |
+
+**Base URL phải điền địa chỉ giao diện đầy đủ**, có `/v1/chat/completions`; chỉ điền đến `/v1` sẽ gọi thất bại. Trong cài đặt nâng cao, tích gọi công cụ, nhập hình ảnh theo khả năng của mô hình; chưa chắc thì chỉ tích gọi công cụ trước. Bấm lưu, rồi trong ô chọn mô hình, chọn mô hình vừa thêm ở mục **Custom Models**.
+
+## 4. Dòng lệnh: sửa models.json
+
+File cấu hình người dùng là `~/.codebuddy/models.json` (Windows: `%USERPROFILE%\.codebuddy\models.json`). Chưa có thì tạo mới; đã có thì sao lưu trước, rồi thêm mục dưới đây vào mảng `models` sẵn có, không ghi đè các mục cũ.
+
+<Tabs>
+<Tab title="Windows PowerShell">
+```powershell
+New-Item -ItemType Directory -Force "$env:USERPROFILE\.codebuddy" | Out-Null
+notepad "$env:USERPROFILE\.codebuddy\models.json"
+```
+</Tab>
+<Tab title="macOS / Linux">
+```bash
+mkdir -p ~/.codebuddy
+nano ~/.codebuddy/models.json
+```
+</Tab>
+</Tabs>
+
+Thay `YOUR_MODEL_ID` bằng tên mô hình đã sao chép ở bước 1, `YOUR_API_KEY` bằng khóa đầy đủ, giữ nguyên phần còn lại:
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_MODEL_ID",
+      "name": "NexusAPI",
+      "vendor": "OpenAI",
+      "url": "https://nexusapi.link/v1/chat/completions",
+      "apiKey": "YOUR_API_KEY",
+      "maxInputTokens": 128000,
+      "maxOutputTokens": 8192,
+      "supportsToolCall": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_MODEL_ID"
+  ]
+}
+```
+
+- `url` phải là địa chỉ giao diện đầy đủ, kết thúc bằng `/chat/completions`; chỉ viết đến `/v1` sẽ gọi thất bại.
+- Có `availableModels` thì chỉ hiện các mô hình được liệt kê; xóa mục này thì hiện tất cả mô hình.
+- `maxInputTokens`, `maxOutputTokens` giữ giá trị mẫu là được; không điền lớn hơn giới hạn của mô hình.
+- File chứa khóa đầy đủ, không đưa vào kho mã. Trên macOS / Linux có thể chạy `chmod 600 ~/.codebuddy/models.json` để chỉ mình bạn đọc được.
+
+Sau khi lưu, CodeBuddy tự tải lại, không cần khởi động lại.
+
+## 5. Khởi động và kiểm tra
+
+- **IDE:** chọn mô hình vừa thêm trong ô chọn mô hình, tạo hội thoại mới.
+- **Dòng lệnh:** chạy `codebuddy` trong thư mục dự án, nhập `/model` để chuyển sang mô hình này; cũng có thể khởi động bằng `codebuddy --model YOUR_MODEL_ID`.
+
+Gửi “Chỉ trả lời: kết nối thành công. Không sửa file.” Nhận đủ câu trả lời rồi kiểm tra mô hình và nhóm của lượt này trong [nhật ký](https://nexusapi.link/usage-logs/common). Lượt thử này tiêu thụ một lượng nhỏ số dư.
+
+## 6. Lỗi hay gặp
+
+- **Báo không tìm thấy giao diện:** địa chỉ chưa đầy đủ, thêm `/v1/chat/completions`.
+- **Dòng lệnh không thấy mô hình:** `availableModels` không có `id` này, hoặc file không nằm trong thư mục người dùng. `.codebuddy/models.json` trong dự án có mức ưu tiên cao hơn và sẽ ghi đè cấu hình người dùng.
+- **Báo 401:** khóa không đầy đủ, có khoảng trắng hoặc đã bị tắt; sao chép lại khóa đầy đủ.
+- **Báo mô hình không tồn tại:** nhóm của khóa không có mô hình đó; sao chép lại tên mô hình theo nhóm hiện tại.
+- **Lỗi gọi công cụ:** mô hình này có thể không hỗ trợ gọi công cụ, hãy đổi sang mô hình có hỗ trợ.
+
+Lỗi khác thì xem trước [Lỗi API thường gặp](/vi/faq/common-errors); vẫn không giải quyết được thì gửi ảnh chụp cài đặt mô hình cho hỗ trợ, nhớ che khóa. Tài liệu chính thức: [Hướng dẫn cài đặt](https://www.codebuddy.cn/docs/cli/installation) · [Cấu hình models.json](https://www.codebuddy.cn/docs/cli/models). Tên nút có thể thay đổi theo phiên bản.
+
+<span id="switch-back"></span>
+
+## Đổi mô hình hoặc quay lại dịch vụ cũ
+
+- **Đổi mô hình:** IDE: sửa tên mô hình của mô hình tùy chỉnh này; dòng lệnh: sửa đồng thời tên trong `id` và `availableModels`. Mô hình mới phải có trong nhóm của khóa hiện tại; xem [đổi mô hình](/vi/billing/models-pricing#change-model).
+- **Quay lại dịch vụ cũ:** trong ô chọn mô hình, chọn lại mô hình có sẵn của CodeBuddy. Nếu dòng lệnh không còn cần NexusAPI, xóa mục này trong `models.json`, đồng thời xóa hoặc sửa `availableModels`.
+- **Đổi khóa:** chỉ thay `apiKey` hoặc API Key trong IDE, rồi kiểm tra bằng hội thoại mới.
+
+Muốn đổi [mô hình](/vi/billing/models-pricing#change-model) hoặc [nhóm/khóa](/vi/guide/api-key#change-key)? Cấu hình chưa có hiệu lực thì xem [kiểm tra hiện tượng](/vi/faq/self-check#setup-not-applied).
