@@ -15,9 +15,15 @@ First [create a key](/en/guide/api-key). Then, for your key's group, copy a mode
 
 Open the [WorkBuddy website](https://www.workbuddy.cn), download the installer for your system and install it. Open the app and complete the setup wizard. If it is already installed, confirm that the main window opens normally before continuing.
 
+The button names and screenshots on this page were checked against **WorkBuddy 5.12.2** (Windows). On an older or newer build, some buttons may be labelled differently.
+
 ## 3. Add a custom model
 
-Click your **avatar** (头像) at the bottom left, go to **Settings** (设置) → **Models** (模型), then click **Add model** (添加模型). You can also click the model selector below the chat box and choose **Configure custom model** (配置自定义模型) at the bottom of the list. Choose **Custom** (自定义 / Custom) as the provider and fill in the table below:
+Click your **avatar** (头像) at the bottom left, go to **Settings** (设置) → **Models** (模型), then click **Add model** (添加模型). You can also click the model selector below the chat box and choose **Configure custom model** (配置自定义模型) at the bottom of the list. In the dialog, set **Provider** (供应商, OpenAI-compatible APIs only) to **Custom** (自定义). It sits in the **Other** (其他) group at the bottom of the list, so you may need to scroll down. Then fill in the table below:
+
+![Select Models in Settings, then click Add model under Custom models](/images/workbuddy/models-settings-windows.png)
+
+![In the Add model dialog, choose Custom under the Other group](/images/workbuddy/add-model-provider-windows.png)
 
 | Field | What to enter |
 | --- | --- |
@@ -28,6 +34,8 @@ Click your **avatar** (头像) at the bottom left, go to **Settings** (设置) �
 **Enter the URL only up to `/v1`.** By default, WorkBuddy automatically appends `/chat/completions`. Do not turn on the **Custom protocol** (自定义协议) toggle in advanced settings: when it is on, WorkBuddy uses your URL exactly as entered without completing it, and a URL ending at `/v1` makes calls fail.
 
 Enter the model ID as the model name, not the display name on the website. If there are options such as tool calling or image input, check them according to the model's capabilities; if unsure, check only tool calling at first. Click Save, then select the new model in the model selector. If you have added other models before, do not delete the existing entries.
+
+The **Auxiliary task model** (辅助任务模型) section further down the Settings page picks a model for side tasks such as generating titles, conversation summaries and memory filtering. It is separate from the custom models you add here and does not need to be configured.
 
 The settings and key are stored only on your computer in `models.json`: `~/.workbuddy/models.json` (Windows: `%USERPROFILE%\.workbuddy\models.json`). Do not send this file to others.
 

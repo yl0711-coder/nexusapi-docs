@@ -15,9 +15,15 @@ description: "Thêm mô hình tùy chỉnh trong cài đặt WorkBuddy, điền 
 
 Mở [trang chính thức WorkBuddy](https://www.workbuddy.cn), tải bộ cài cho hệ điều hành của bạn rồi cài. Mở ứng dụng và hoàn tất khởi tạo theo trình hướng dẫn. Nếu đã cài, xác nhận giao diện chính mở bình thường rồi tiếp tục.
 
+Tên nút và ảnh chụp trong trang này được đối chiếu với **WorkBuddy 5.12.2** (Windows). Ở bản cũ hơn hoặc mới hơn, một số nút có thể có tên khác.
+
 ## 3. Thêm mô hình tùy chỉnh
 
-Bấm **Ảnh đại diện** (头像) ở góc dưới bên trái, vào **Cài đặt** (设置) → **Mô hình** (模型), rồi bấm **Thêm mô hình** (添加模型). Cũng có thể bấm bộ chọn mô hình bên dưới khung hội thoại, ở cuối danh sách chọn **Cấu hình mô hình tùy chỉnh** (配置自定义模型). Nhà cung cấp chọn **Tùy chỉnh / Custom** (自定义 / Custom), điền theo bảng:
+Bấm **Ảnh đại diện** (头像) ở góc dưới bên trái, vào **Cài đặt** (设置) → **Mô hình** (模型), rồi bấm **Thêm mô hình** (添加模型). Cũng có thể bấm bộ chọn mô hình bên dưới khung hội thoại, ở cuối danh sách chọn **Cấu hình mô hình tùy chỉnh** (配置自定义模型). Trong hộp thoại, ở mục **供应商** (chỉ hỗ trợ API tương thích OpenAI) chọn **自定义**; mục này nằm trong nhóm **其他** ở cuối danh sách, có thể phải cuộn xuống. Sau đó điền theo bảng:
+
+![Trong Cài đặt chọn «Mô hình», rồi bấm «Thêm mô hình»](/images/workbuddy/models-settings-windows.png)
+
+![Trong hộp thoại «Thêm mô hình», chọn «Tùy chỉnh» ở nhóm «Khác»](/images/workbuddy/add-model-provider-windows.png)
 
 | Mục | Điền gì |
 | --- | --- |
@@ -28,6 +34,8 @@ Bấm **Ảnh đại diện** (头像) ở góc dưới bên trái, vào **Cài 
 **Địa chỉ giao diện chỉ cần điền đến `/v1`**, WorkBuddy mặc định tự bổ sung `/chat/completions`. Không bật công tắc **Giao thức tùy chỉnh** (自定义协议) trong cấu hình nâng cao: khi bật, địa chỉ bạn điền được dùng nguyên văn, không bổ sung nữa, chỉ điền `/v1` sẽ gọi thất bại.
 
 Tên mô hình điền ID mô hình, không phải tên hiển thị trên web. Nếu có các ô tích như gọi công cụ, nhập hình ảnh, hãy tích theo khả năng của mô hình; chưa chắc thì chỉ tích gọi công cụ trước. Điền xong bấm lưu, rồi chọn mô hình vừa thêm trong bộ chọn mô hình. Nếu đã thêm mô hình khác trước đó, không xóa các mục cũ.
+
+Mục **辅助任务模型** ở phía dưới trang Cài đặt dùng để chọn mô hình cho các tác vụ phụ như tạo tiêu đề, tóm tắt hội thoại, lọc ghi nhớ. Mục này khác với mô hình tùy chỉnh thêm ở đây và không cần cấu hình.
 
 Cấu hình và khóa chỉ được lưu trên máy trong `models.json`: `~/.workbuddy/models.json` (Windows: `%USERPROFILE%\.workbuddy\models.json`), không gửi file này cho người khác.
 

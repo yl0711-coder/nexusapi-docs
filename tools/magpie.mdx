@@ -1,6 +1,6 @@
 ---
 title: "Magpie 安装与配置"
-description: "添加 NexusAPI 自定义供应商，两种地址都填，再给 Claude Code 或 Codex 选模型。"
+description: "添加 NexusAPI 自定义供应商，选一个协议的 Base URL 填一次，再给 Claude Code 或 Codex 选模型。"
 ---
 
 **Magpie 只管理配置，不能代替 Claude Code 或 Codex 本身。** 先按 [Claude Code](/tools/claude-code) 或 [Codex CLI](/tools/codex-cli) 教程，只做安装那一步，再回到本页。已安装就直接继续，不必再手动修改它们的配置文件。
@@ -17,22 +17,36 @@ curl -fsSL https://usemagpie.ai/install.sh | sh
 
 装好后，Magpie 常驻菜单栏或系统托盘。关掉窗口不等于退出；完全退出 Magpie 后网关也会停止，Claude Code、Codex 就连不上了。
 
+本页的按钮名称和截图按 **Magpie 0.1.5382**（Windows 版）核对。版本更早或更新时，个别按钮名可能不同。
+
 ## 2. 添加自定义供应商
 
-先[创建 Key](/guide/api-key)。打开 Magpie，进入 **供应商** 页，点 **＋ 添加供应商**，选择 **自定义**。按下表填写，两个地址都要填：
+先[创建 Key](/guide/api-key)。打开 Magpie，进入 **供应商** 页，点 **＋ 自定义供应商**。按下表填写：
+
+![供应商页的「＋ 自定义供应商」按钮](/images/magpie/add-custom-provider.png)
 
 | 字段 | 填什么 |
 | --- | --- |
 | 名称 | NexusAPI |
-| OpenAI 兼容地址 | `https://nexusapi.link/v1` |
-| Anthropic 兼容地址 | `https://nexusapi.link` |
+| Base URL | 只填一次，按下面的协议表选一项 |
+| 模型 | 要用的模型 ID，英文逗号分隔，例如 `claude-sonnet-5,gpt-5.5` |
 | 密钥 | 自己的完整 NexusAPI Key |
 
-OpenAI 兼容地址填到 `/v1` 为止，Anthropic 兼容地址填根地址，都不要再加 `/chat/completions` 或 `/v1/messages`。
+Base URL 上方是一排协议标签。选一个标签填对应地址，填一次就够了，其余标签不用管：
 
-**用 Claude 模型时，必须填 Anthropic 兼容地址。** 只填 OpenAI 地址时，Claude Code 的请求会被转成 OpenAI 格式，缓存很难命中、费用偏高，还容易报错。两个地址都填后，Claude Code 走 Anthropic 地址，Codex 走 OpenAI 地址。
+| 协议标签 | Base URL 填什么 |
+| --- | --- |
+| OpenAI 兼容 | `https://nexusapi.link/v1` |
+| OpenAI Responses | `https://nexusapi.link/v1` |
+| Anthropic 兼容 | `https://nexusapi.link` |
 
-密钥保存在 `~/.config/magpie/providers.json`（Windows 为 `C:\Users\<你>\.config\magpie\providers.json`），只有当前电脑账户可读。不要把这个文件发给别人，也不要提交到代码仓库。
+OpenAI 兼容和 OpenAI Responses 填到 `/v1` 为止，Anthropic 兼容填根地址，都不要再加 `/chat/completions`、`/v1/responses` 或 `/v1/messages`。
+
+模型可以按模型 ID 直接填，也可以点 **获取模型** 从供应商拉取后勾选。地址和模型填好后点 **检测协议**，逐个检测已选模型。
+
+**用 Claude 模型时，选 Anthropic 兼容**，填根地址。选 OpenAI 兼容时，Claude Code 的请求会被转成 OpenAI 格式，缓存很难命中、费用偏高，还容易报错。用 Codex 的，选 **OpenAI Responses**。
+
+密钥保存在 `~/.config/magpie/providers.json`（Windows 为 `%USERPROFILE%\.config\magpie\providers.json`），只有当前电脑账户可读。不要把这个文件发给别人，也不要提交到代码仓库。
 
 ## 3. 给 Agent 选模型
 
@@ -45,7 +59,15 @@ OpenAI 兼容地址填到 `/v1` 为止，Anthropic 兼容地址填根地址，�
 
 Claude Code 请选 Claude 模型。选 GPT 等其他模型需要 Magpie 做跨协议转换，可能出现报错；遇到报错先换回 Claude 模型，再把报错截图发给客服。
 
-切到 **Agent** 页，点 Claude Code 或 Codex 那一行的模型，选择 NexusAPI 下对应的模型；列表里没有时，可以直接输入复制的模型名称。选好后，Magpie 会把模型写进这个 Agent 自己的配置文件，只改需要的几项，原有注释和其他设置保留。
+切到 **Agent** 页。「快速上手」第 2 步是 **接入一个 agent**，卡片上列的是 Magpie 在这台电脑上找到的 Agent；点 **Claude Code** 或 **Codex** 卡片完成接入，没装的不会出现在这里。接入后点这一行的模型，选择 NexusAPI 下对应的模型；列表里没有时，可以直接输入复制的模型名称。选好后，Magpie 会把模型写进这个 Agent 自己的配置文件，只改需要的几项，原有注释和其他设置保留。
+
+![Agent 页「接入一个 agent」下的 Claude Code 与 Codex 卡片](/images/magpie/agent-quickstart-connect.png)
+
+接入后，Magpie 里配置的模型会以 magpie 供应商的身份出现在这个 Agent 自己的模型列表里，也能在 Claude Code 的 `/model` 里切换。列表顶部的搜索框可以按名称筛选，也可以直接输入模型 ID，不必翻列表。
+
+如果看不到「快速上手」（之前关掉过，或者已经完成了），Agent 页会直接列出 **让 agent 用上你在 magpie 里配的模型**：每个 Agent 一行，左边是名称和当前状态，中间是模型下拉，右边是开关。打开这一行的开关就是接入，模型在中间选定，没选时显示「默认」；把开关关回去，就恢复这个 Agent 原来的设置。
+
+![Agent 页的 Agent 列表，每一行右侧是接入开关](/images/magpie/agent-connect-list.png)
 
 已经打开的会话仍用原来的模型。请开一个新会话；用 Codex 的，还要重启 Codex 应用和已打开的 `codex` 会话。
 
@@ -75,14 +97,15 @@ codex
 - **提示连不上网关：** Magpie 没在运行，或代理软件接管了 `127.0.0.1:3425`。把本机地址加入代理的直连规则。
 - **提示 401：** Key 不完整、带空格或已停用。编辑供应商，重新粘贴完整 Key。
 
-其他报错先看[报错处理](/faq/common-errors)；仍解决不了，把截图发给客服，遮盖 Key。官方文档：[Magpie 快速上手](https://usemagpie.ai/docs/zh/start)。按钮名称可能随版本变化。
+其他报错先看[报错处理](/faq/common-errors)；仍解决不了，把截图发给客服，遮盖 Key。官方文档：[Magpie 快速上手](https://usemagpie.ai/docs/zh/start)。
 
 <span id="switch-back"></span>
 
 ## 更换模型或切回原服务
 
-- **换模型：** 在 **Agent** 页重新选这一行的模型，再开新会话。新模型必须在当前 Key 分组中可用，参见[换模型步骤](/billing/models-pricing#change-model)。
-- **切回原服务：** 在 **Agent** 页这一行选回 Agent 自带的模型，Magpie 会恢复它原来的配置。然后重启工具，用新会话验证。
+- **换模型：** 在 **Agent** 页点这一行的模型，搜索框可以按名称筛选，也可以直接输入模型 ID；选好后再开新会话。新模型必须在当前 Key 分组中可用，参见[换模型步骤](/billing/models-pricing#change-model)。
+- **临时不用 Magpie：** 这一行改选 **默认（不经 magpie）**，使用这个 Agent 自带的默认模型。
+- **彻底撤销接入：** 这一行改选 **断开 magpie（还原配置）**，Magpie 会把配置还原成接入之前的样子；也可以直接关掉这一行右侧的开关。然后重启工具，回到原来的服务。
 - **换 Key 或分组：** 编辑 NexusAPI 供应商，粘贴新 Key 后保存，再按上面的步骤重新选模型。
 
 需要换[模型](/billing/models-pricing#change-model)或[分组、Key](/guide/api-key#change-key)？设置没生效，可按[现象检查](/faq/self-check#setup-not-applied)。

@@ -25,21 +25,29 @@ codebuddy --version
 
 启动时如果提示登录，按提示用 CodeBuddy 账号完成，不要在这里填 NexusAPI Key。
 
+本页的按钮名称和截图按 **CodeBuddy 4.12.2**（Windows 版）核对，命令行部分按 **CodeBuddy CLI 2.188.1**。版本更早或更新时，个别按钮名和命令可能不同。
+
 ## 3. IDE：添加自定义模型
 
-在对话面板下方点模型选择框，选 **配置自定义模型**，再点添加模型。提供商选 **Custom**，按下表填写：
+在对话面板下方点模型选择框（框里显示 **Auto** 或当前模型名），点 **添加自定义模型**。弹出的「添加模型」窗口里，供应商选 **Custom**（在列表底部的 **Other** 分组里），按下表填写：
+
+![对话面板底部的模型选择框，以及展开后的「添加自定义模型」入口](/images/codebuddy/add-custom-model-entry.png)
+
+![「添加模型」窗口，供应商选 Other 分组下的 Custom](/images/codebuddy/add-custom-model-custom-selected.png)
 
 | 字段 | 填什么 |
 | --- | --- |
-| Base URL | `https://nexusapi.link/v1/chat/completions` |
+| 接口地址 | `https://nexusapi.link/v1/chat/completions` |
 | API Key | 自己的完整 NexusAPI Key |
 | 模型名称 | 第 1 步复制的模型名称 |
 
-**Base URL 要填完整接口地址**，带 `/v1/chat/completions`；只填到 `/v1` 会调用失败。高级设置里的工具调用、图片输入按模型能力勾选，不确定就先只勾工具调用。点保存，再在模型选择框的 **Custom Models** 里选中刚添加的模型。
+**接口地址要填完整地址**，带 `/v1/chat/completions`；只填到 `/v1` 会调用失败。高级配置里的工具调用、图片输入按模型能力勾选，不确定就先只勾工具调用。点保存，再在模型选择框的 **自定义模型** 分组里选中刚添加的模型。
 
 ## 4. 命令行：编辑 models.json
 
 用户配置文件是 `~/.codebuddy/models.json`（Windows 为 `%USERPROFILE%\.codebuddy\models.json`）。没有就新建；已有先备份，再把下面这一条加进原来的 `models` 数组，不要覆盖已有条目。
+
+用 IDE 的话，可以省掉找目录这一步：上一步的模型选择框里点 **打开配置文件**，会直接用系统默认编辑器打开这个文件。
 
 <Tabs>
 <Tab title="Windows PowerShell">
