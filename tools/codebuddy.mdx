@@ -7,7 +7,7 @@ description: "在 CodeBuddy IDE 或命令行添加自定义模型，填完整接
 
 ## 1. 准备 Key 和模型
 
-先[创建 Key](/guide/api-key)，再按 Key 的分组，在[模型推荐协议](/developer/model-protocols)里复制推荐 Chat Completions 的模型名称，例如 DeepSeek、GLM、Kimi、Qwen。GPT 模型同样只选推荐 Chat Completions 的；推荐 Responses 的模型不要在这里用。
+先[创建 Key](/guide/api-key)，再按 Key 的分组，在[模型推荐协议](/developer/model-protocols)里复制推荐 Chat Completions 的模型名称，例如 DeepSeek、GLM、Kimi、Qwen。GPT 模型优先选推荐 Chat Completions 的；推荐 Responses 的 GPT 模型只能在命令行用，配置方法见第 4 步末尾。
 
 **CodeBuddy 自定义模型只支持 OpenAI 格式，不建议在这里使用 Claude 模型。** Claude 模型走 OpenAI 格式时缓存很难命中，同样的对话费用会明显偏高。要用 Claude，请改用 [Claude Code](/tools/claude-code)。
 
@@ -16,7 +16,7 @@ description: "在 CodeBuddy IDE 或命令行添加自定义模型，填完整接
 只装自己要用的一种：
 
 - **IDE：** 打开 [CodeBuddy 官网](https://www.codebuddy.cn)下载安装包，按提示安装后启动。
-- **命令行：** 需要 Node.js 18.20 或更高版本。在终端运行下面的命令，装完重开终端，看到版本号再继续。
+- **命令行**（官方文档里也叫 WorkBuddy Code CLI）：需要 Node.js 18.20 或更高版本，没有的先到 [Node.js 官网](https://nodejs.org)下载 LTS 版安装。在终端（Windows 用 PowerShell）运行下面的命令，装完重开终端，看到版本号再继续。
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
@@ -25,7 +25,6 @@ codebuddy --version
 
 启动时如果提示登录，按提示用 CodeBuddy 账号完成，不要在这里填 NexusAPI Key。
 
-本页的按钮名称和截图按 **CodeBuddy 4.12.2**（Windows 版）核对，命令行部分按 **CodeBuddy CLI 2.188.1**。版本更早或更新时，个别按钮名和命令可能不同。
 
 ## 3. IDE：添加自定义模型
 
@@ -42,6 +41,8 @@ codebuddy --version
 | 模型名称 | 第 1 步复制的模型名称 |
 
 **接口地址要填完整地址**，带 `/v1/chat/completions`；只填到 `/v1` 会调用失败。高级配置里的工具调用、图片输入按模型能力勾选，不确定就先只勾工具调用。点保存，再在模型选择框的 **自定义模型** 分组里选中刚添加的模型。
+
+IDE 也读取第 4 步的 `models.json`。界面里找不到上面的按钮时，直接按第 4 步编辑配置文件，效果相同。
 
 ## 4. 命令行：编辑 models.json
 
@@ -93,6 +94,30 @@ nano ~/.codebuddy/models.json
 
 保存后 CodeBuddy 会自动重新加载，不用重启。
 
+**GPT 模型推荐 Responses 时（仅命令行）：** 在这一条里加 `"api": "openai-responses"`，并把 `url` 改成 `https://nexusapi.link/v1`，其他写法不变：
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_GPT_MODEL_ID",
+      "name": "NexusAPI GPT",
+      "vendor": "OpenAI",
+      "api": "openai-responses",
+      "url": "https://nexusapi.link/v1",
+      "apiKey": "YOUR_API_KEY",
+      "supportsToolCall": true,
+      "supportsReasoning": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_GPT_MODEL_ID"
+  ]
+}
+```
+
+两种模型都要用时，把两条都放进同一个 `models` 数组，`availableModels` 里也都写上。
+
 ## 5. 启动并验证
 
 - **IDE：** 在模型选择框里选中刚添加的模型，新建对话。
@@ -102,11 +127,13 @@ nano ~/.codebuddy/models.json
 
 ## 6. 常见卡点
 
-- **提示找不到接口：** 地址没写全，补上 `/v1/chat/completions`。
+- **提示找不到接口：** 普通条目的地址没写全，补上 `/v1/chat/completions`；加了 `"api": "openai-responses"` 的条目只写到 `/v1`。
 - **命令行看不到模型：** `availableModels` 里没有这个 `id`，或文件没放在用户目录。项目里的 `.codebuddy/models.json` 优先级更高，会覆盖用户配置。
 - **提示 401：** Key 不完整、带空格或已停用，重新复制完整 Key。
 - **提示模型不存在：** 这把 Key 的分组没有该模型，按当前分组重新复制模型名称。
 - **工具调用报错：** 这个模型可能不支持工具调用，换一个支持工具调用的模型。
+- **`npm install` 很慢或失败：** 先运行 `npm config set registry https://registry.npmmirror.com` 换国内镜像，再重新安装。
+- **提示找不到 `codebuddy` 命令：** 装完没重开终端；重开后仍不行，确认 `node -v` 能显示版本号，再重新运行安装命令。
 
 其他报错先看[报错处理](/faq/common-errors)；仍解决不了，把模型设置截图发给客服，遮盖 Key。官方文档：[安装指南](https://www.codebuddy.cn/docs/cli/installation) · [models.json 配置](https://www.codebuddy.cn/docs/cli/models)。按钮名称可能随版本变化。
 

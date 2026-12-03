@@ -7,7 +7,7 @@ description: "CodeBuddyのIDEまたはコマンドラインでカスタムモデ
 
 ## 1. キーとモデルを準備
 
-先に[キーを作成](/ja/guide/api-key)し、キーのグループに合わせて[推奨プロトコル](/ja/developer/model-protocols)からChat Completions推奨のモデル名をコピーします。例：DeepSeek、GLM、Kimi、Qwen。GPTモデルも同様に、Chat Completions推奨のものだけを選び、Responses推奨のモデルはここでは使わないでください。
+先に[キーを作成](/ja/guide/api-key)し、キーのグループに合わせて[推奨プロトコル](/ja/developer/model-protocols)からChat Completions推奨のモデル名をコピーします。例：DeepSeek、GLM、Kimi、Qwen。GPTモデルはChat Completions推奨のものを優先してください。Responses推奨のGPTモデルはコマンドラインでのみ使えます（手順4の最後を参照）。
 
 **CodeBuddyのカスタムモデルはOpenAI形式のみ対応のため、ここでClaudeモデルを使うことは推奨しません。** ClaudeモデルをOpenAI形式で使うとキャッシュがほとんどヒットせず、同じ会話でも料金が明らかに高くなります。Claudeを使う場合は [Claude Code](/ja/tools/claude-code) を利用してください。
 
@@ -16,7 +16,7 @@ description: "CodeBuddyのIDEまたはコマンドラインでカスタムモデ
 使う方だけをインストールします：
 
 - **IDE：** [CodeBuddy公式サイト](https://www.codebuddy.cn)からインストーラーをダウンロードし、案内どおりにインストールして起動します。
-- **コマンドライン：** Node.js 18.20以降が必要です。ターミナルで次のコマンドを実行し、インストール後にターミナルを開き直して、バージョン番号が表示されたら次へ進みます。
+- **コマンドライン**（公式ドキュメントではWorkBuddy Code CLIとも呼ばれます）：Node.js 18.20以上が必要です。ない場合は[Node.js公式サイト](https://nodejs.org)からLTS版をダウンロードしてインストールします。ターミナル（WindowsはPowerShell）で下のコマンドを実行し、インストール後にターミナルを開き直して、バージョン番号が表示されたら次に進みます。
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
@@ -25,7 +25,6 @@ codebuddy --version
 
 起動時にログインを求められたら、案内に従ってCodeBuddyアカウントでログインします。ここにNexusAPIキーを入力しないでください。
 
-本ページのボタン名とスクリーンショットは **CodeBuddy 4.12.2**（Windows 版）で確認し、コマンドライン部分は **CodeBuddy CLI 2.188.1** で確認しています。バージョンが古い、または新しい場合、一部のボタン名やコマンドが異なることがあります。
 
 ## 3. IDE：カスタムモデルを追加
 
@@ -42,6 +41,8 @@ codebuddy --version
 | モデル名 | 手順1でコピーしたモデル名 |
 
 **Endpoint には完全なURLを入力します。** `/v1/chat/completions` まで含めてください。`/v1` までだと呼び出しに失敗します。詳細設定のツール呼び出し・画像入力はモデルの能力に合わせてチェックし、不明ならまずツール呼び出しだけをチェックします。保存したら、モデル選択欄の **Custom models** グループで追加したモデルを選びます。
+
+IDEも手順4の `models.json` を読み込みます。上のボタンが見つからない場合は、手順4に従って設定ファイルを直接編集しても同じ結果になります。
 
 ## 4. コマンドライン：models.jsonを編集
 
@@ -93,6 +94,30 @@ nano ~/.codebuddy/models.json
 
 保存するとCodeBuddyが自動で再読み込みするため、再起動は不要です。
 
+**Responses推奨のGPTモデルを使う場合（コマンドラインのみ）：** このエントリーに `"api": "openai-responses"` を追加し、`url` を `https://nexusapi.link/v1` に変更します。そのほかは同じです。
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_GPT_MODEL_ID",
+      "name": "NexusAPI GPT",
+      "vendor": "OpenAI",
+      "api": "openai-responses",
+      "url": "https://nexusapi.link/v1",
+      "apiKey": "YOUR_API_KEY",
+      "supportsToolCall": true,
+      "supportsReasoning": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_GPT_MODEL_ID"
+  ]
+}
+```
+
+両方のモデルを使う場合は、2つのエントリーを同じ `models` 配列に入れ、`availableModels` にも両方を書きます。
+
 ## 5. 起動して確認
 
 - **IDE：** モデル選択欄で追加したモデルを選び、新しい会話を作ります。
@@ -102,11 +127,13 @@ nano ~/.codebuddy/models.json
 
 ## 6. よくあるつまずき
 
-- **エンドポイントが見つからないと表示される：** アドレスが不完全です。`/v1/chat/completions` を補います。
+- **エンドポイントが見つからないと表示される：** 通常のエントリーのアドレスが不完全です。`/v1/chat/completions` を補います。`"api": "openai-responses"` を追加したエントリーは `/v1` までです。
 - **コマンドラインでモデルが表示されない：** `availableModels` にこの `id` がないか、ファイルがユーザーディレクトリにありません。プロジェクト内の `.codebuddy/models.json` の方が優先度が高く、ユーザー設定を上書きします。
 - **401と表示される：** キーが不完全、空白を含む、または無効化されています。完全なキーをコピーし直します。
 - **モデルが存在しないと表示される：** このキーのグループにそのモデルがありません。現在のグループに合わせてモデル名をコピーし直します。
 - **ツール呼び出しでエラーになる：** このモデルはツール呼び出しに対応していない可能性があります。対応しているモデルに切り替えます。
+- **`npm install` が遅い、または失敗する：** `npm config set registry https://registry.npmmirror.com` で中国国内のミラーに切り替えてから、再度インストールします。
+- **`codebuddy` コマンドが見つからない：** インストール後にターミナルを開き直してください。それでも解決しない場合は、`node -v` でバージョン番号が表示されるか確認し、インストールコマンドを再実行します。
 
 その他のエラーはまず[よくある API エラー](/ja/faq/common-errors)を確認してください。解決しない場合はモデル設定のスクリーンショットをサポートへ送ってください。キーは隠します。公式ドキュメント：[インストールガイド](https://www.codebuddy.cn/docs/cli/installation) · [models.jsonの設定](https://www.codebuddy.cn/docs/cli/models)。ボタン名はバージョンによって異なる場合があります。
 

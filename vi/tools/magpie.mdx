@@ -1,6 +1,6 @@
 ---
 title: "Cài đặt và cấu hình Magpie"
-description: "Thêm nhà cung cấp tùy chỉnh NexusAPI, chỉ cần điền một địa chỉ giao thức, rồi chọn mô hình cho Claude Code hoặc Codex."
+description: "Thêm nhà cung cấp tùy chỉnh NexusAPI, điền địa chỉ giao thức cho Agent cần dùng, rồi chọn mô hình cho Claude Code hoặc Codex."
 ---
 
 **Magpie chỉ quản lý cấu hình, không thay thế chính Claude Code hoặc Codex.** Làm theo hướng dẫn [Claude Code](/vi/tools/claude-code) hoặc [Codex CLI](/vi/tools/codex-cli), chỉ làm bước cài rồi quay lại đây. Đã cài thì tiếp tục luôn, không cần tự sửa thêm file cấu hình của chúng.
@@ -9,7 +9,7 @@ Magpie chạy một cổng (gateway) trên máy (`127.0.0.1:3425`). Yêu cầu c
 
 ## 1. Cài Magpie
 
-Mở [trang chính thức Magpie](https://usemagpie.ai), tải bộ cài theo hệ điều hành; hỗ trợ macOS, Windows và Linux. **Trên Windows, hãy dùng bộ cài và không chạy lệnh bên dưới.** Trên macOS và Linux cũng có thể cài bằng terminal:
+Mở [trang chính thức Magpie](https://usemagpie.ai), tải bộ cài theo hệ điều hành; hỗ trợ macOS, Windows và Linux. Trên Windows, chỉ cần dùng bộ cài. Trên macOS và Linux cũng có thể cài bằng terminal:
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -17,7 +17,6 @@ curl -fsSL https://usemagpie.ai/install.sh | sh
 
 Sau khi cài, Magpie chạy thường trực trên thanh menu hoặc khay hệ thống. Đóng cửa sổ không có nghĩa đã thoát; thoát hẳn Magpie thì cổng cũng dừng, Claude Code và Codex sẽ không kết nối được.
 
-Tên nút và ảnh chụp trong trang này được đối chiếu với **Magpie 0.1.5382** (bản Windows). Ở bản cũ hơn hoặc mới hơn, một số tên nút có thể khác.
 
 ## 2. Thêm nhà cung cấp tùy chỉnh
 
@@ -25,26 +24,26 @@ Tên nút và ảnh chụp trong trang này được đối chiếu với **Magp
 
 ![Nút «+ 自定义供应商» trên trang Nhà cung cấp](/images/magpie/add-custom-provider.png)
 
-| Mục | Điền gì |
+| Trường | Điền gì |
 | --- | --- |
 | Tên | NexusAPI |
-| Base URL | Chỉ điền một lần, chọn một giao thức trong bảng dưới |
-| Mô hình | ID mô hình cần dùng, cách nhau bằng dấu phẩy, ví dụ `claude-sonnet-5,gpt-5.5` |
-| Khóa | Khóa NexusAPI đầy đủ của bạn |
+| Base URL | Xem bảng tiếp theo: dùng Agent nào thì điền giao thức đó |
+| Mô hình | ID các mô hình cần dùng, cách nhau bằng dấu phẩy |
+| Khóa | Key NexusAPI đầy đủ của bạn |
 
-Phía trên ô Base URL là hàng tab giao thức. Chọn một tab, điền địa chỉ tương ứng là xong, các tab còn lại để trống:
+Phía trên Base URL có một hàng tab giao thức, mỗi tab điền một địa chỉ riêng:
 
-| Tab giao thức | Điền gì vào Base URL |
-| --- | --- |
-| Tương thích OpenAI (OpenAI 兼容) | `https://nexusapi.link/v1` |
-| OpenAI Responses | `https://nexusapi.link/v1` |
-| Tương thích Anthropic (Anthropic 兼容) | `https://nexusapi.link` |
+| Tab giao thức | Khi nào điền | Base URL |
+| --- | --- | --- |
+| Tương thích Anthropic (Anthropic 兼容) | Dùng Claude Code | `https://nexusapi.link` |
+| OpenAI Responses | Dùng Codex | `https://nexusapi.link/v1` |
+| Tương thích OpenAI (OpenAI 兼容) | Trang này không cần | `https://nexusapi.link/v1` |
 
-Tương thích OpenAI và OpenAI Responses điền đến `/v1`, Tương thích Anthropic điền địa chỉ gốc. Không thêm `/chat/completions`, `/v1/responses` hay `/v1/messages`.
+Dùng cả hai Agent thì điền cả hai tab. Địa chỉ chỉ đến `/v1` hoặc địa chỉ gốc, không thêm `/chat/completions`, `/v1/responses` hay `/v1/messages`.
 
-Có thể điền thẳng ID mô hình, hoặc bấm **Lấy mô hình** (获取模型) để Magpie lấy từ nhà cung cấp rồi chọn. Sau khi điền địa chỉ và mô hình, bấm **Phát hiện giao thức** (检测协议) để kiểm tra từng mô hình đã chọn.
+**Khi dùng mô hình Claude, bắt buộc điền địa chỉ Tương thích Anthropic.** Nếu không điền, yêu cầu của Claude Code sẽ bị chuyển sang định dạng OpenAI, bộ nhớ đệm rất khó trúng, chi phí cao hơn và dễ báo lỗi.
 
-**Khi dùng mô hình Claude, chọn Tương thích Anthropic** và điền địa chỉ gốc. Nếu chọn Tương thích OpenAI, yêu cầu của Claude Code sẽ bị chuyển sang định dạng OpenAI: bộ nhớ đệm (cache) rất khó trúng, chi phí cao hơn và dễ báo lỗi. Dùng Codex thì chọn **OpenAI Responses**.
+Cũng có thể bấm **Lấy mô hình** (获取模型) rồi tích chọn trong danh sách. Điền xong, bấm **Kiểm tra giao thức** (检测协议) để kiểm tra lần lượt các mô hình đã chọn, rồi lưu.
 
 Khóa được lưu tại `~/.config/magpie/providers.json` (Windows: `%USERPROFILE%\.config\magpie\providers.json`), chỉ tài khoản người dùng hiện tại trên máy đọc được. Không gửi file này cho người khác, cũng không đưa vào kho mã.
 
@@ -59,15 +58,18 @@ Trong [Quảng trường mô hình](https://nexusapi.link/pricing), chọn nhóm
 
 Claude Code hãy chọn mô hình Claude. Chọn GPT hoặc mô hình khác thì Magpie phải chuyển đổi giữa các giao thức, có thể phát sinh lỗi; gặp lỗi thì trước hết đổi lại mô hình Claude, rồi gửi ảnh chụp lỗi cho hỗ trợ.
 
-Chuyển sang trang **Agent**. Bước 2 của phần bắt đầu nhanh, **Kết nối một agent**, hiển thị các agent Magpie tìm thấy trên máy này dưới dạng thẻ: bấm thẻ **Claude Code** hoặc **Codex** để kết nối, agent chưa cài sẽ không xuất hiện. Sau đó bấm vào mô hình ở dòng đó và chọn mô hình tương ứng thuộc NexusAPI; nếu danh sách không có, có thể nhập trực tiếp tên mô hình đã sao chép. Sau khi chọn, Magpie ghi mô hình vào file cấu hình riêng của Agent đó, chỉ sửa vài mục cần thiết, giữ nguyên chú thích và các cài đặt khác.
+Chuyển sang trang **Agent** và kết nối Agent cần dùng:
 
-![Thẻ Claude Code và Codex ở bước Kết nối một agent trong trang Agent](/images/magpie/agent-quickstart-connect.png)
+- Lần đầu sử dụng, trang có phần bắt đầu nhanh. Trong **Kết nối một agent** (接入一个 agent), bấm thẻ **Claude Code** hoặc **Codex**. Chỉ các Agent đã cài trên máy này mới hiện ra.
+- Nếu không có phần bắt đầu nhanh, bật công tắc ở bên phải dòng của Agent đó trong danh sách.
 
-Sau khi kết nối, các mô hình đã cấu hình trong Magpie xuất hiện trong danh sách mô hình của chính Agent đó với vai trò nhà cung cấp magpie, nên cũng chuyển được bằng `/model` trong Claude Code. Ô tìm kiếm ở đầu danh sách lọc theo tên, và có thể nhập trực tiếp ID mô hình thay vì cuộn danh sách.
+![Thẻ Claude Code và Codex trong mục Kết nối một agent ở trang Agent](/images/magpie/agent-quickstart-connect.png)
 
-Nếu không thấy phần bắt đầu nhanh (bạn đã đóng trước đó, hoặc đã hoàn tất), trang Agent sẽ hiển thị thẳng danh sách **Cho agent dùng các mô hình bạn đã cấu hình trong magpie**: mỗi Agent một dòng, bên trái là tên và trạng thái hiện tại, ở giữa là danh sách chọn mô hình, bên phải là công tắc. Bật công tắc để kết nối và chọn mô hình ở giữa; khi chưa chọn, ô này hiện **Mặc định**. Tắt công tắc để khôi phục cài đặt gốc của Agent đó.
+![Danh sách Agent ở trang Agent, bên phải mỗi dòng là công tắc kết nối](/images/magpie/agent-connect-list.png)
 
-![Danh sách Agent trong trang Agent, bên phải mỗi dòng là công tắc kết nối](/images/magpie/agent-connect-list.png)
+Sau khi kết nối, mở danh sách mô hình ở dòng đó và chọn mô hình tương ứng thuộc **NexusAPI**; ô tìm kiếm ở trên cùng lọc theo tên, cũng có thể nhập trực tiếp ID mô hình đã sao chép. Không chọn nhóm định tuyến bắt đầu bằng `auto/`: Magpie tự tạo nhóm này khi có nhà cung cấp khác trong Magpie cung cấp mô hình cùng tên, và yêu cầu có thể bị chuyển sang nhà cung cấp đó. Sau khi chọn, Magpie ghi mô hình vào file cấu hình riêng của Agent đó, chỉ sửa vài mục cần thiết, giữ nguyên chú thích và các cài đặt khác.
+
+Bên dưới dòng Codex có thanh trượt mức độ suy luận. Giữ mặc định là được; nếu muốn chỉnh, chỉ chọn mức mà mô hình hỗ trợ, nếu không sẽ báo lỗi 400.
 
 Phiên đang mở vẫn dùng mô hình cũ. Hãy mở phiên mới; nếu dùng Codex, còn phải khởi động lại ứng dụng Codex và các phiên `codex` đang mở.
 
@@ -90,14 +92,19 @@ codex
 
 Gửi “Chỉ trả lời: kết nối thành công. Không sửa file.” Nhận đủ câu trả lời rồi kiểm tra mô hình và nhóm của lượt này trong [nhật ký](https://nexusapi.link/usage-logs/common). Trang **Mức dùng** (用量) của Magpie chỉ để tham khảo, lấy nhật ký NexusAPI làm chuẩn. Lượt thử này tiêu thụ một lượng nhỏ số dư.
 
+Để xác nhận yêu cầu đi qua Magpie đến NexusAPI: trong Claude Code, gõ `/model`, mô hình hiện tại sẽ có ghi chú “via magpie”; trang **Routing** (路由) của Magpie liệt kê từng yêu cầu được gửi tới nhà cung cấp nào.
+
 ## 5. Lỗi hay gặp
 
 - **Không chọn được mô hình:** nhập trực tiếp tên mô hình đã sao chép trong trang **Agent**. Nếu gọi bị lỗi, kiểm tra địa chỉ có thừa đường dẫn không (chỉ đến `/v1` hoặc địa chỉ gốc), và nhóm của khóa có mô hình đó không.
 - **Vẫn gọi dịch vụ cũ:** dòng đó chưa chọn mô hình thuộc NexusAPI, hoặc sau khi chuyển chưa mở phiên mới.
-- **Báo không kết nối được cổng:** Magpie không chạy, hoặc phần mềm proxy đang chiếm `127.0.0.1:3425`. Thêm địa chỉ máy cục bộ vào quy tắc kết nối trực tiếp của proxy.
+- **Không kết nối được gateway, hoặc báo 502 nhưng trang Routing của Magpie không có yêu cầu này:** Magpie chưa chạy, hoặc phần mềm proxy (Clash, Surge… bật proxy hệ thống hoặc chế độ TUN) đã chuyển hướng yêu cầu gửi tới `127.0.0.1:3425`. Thêm quy tắc kết nối trực tiếp cho `127.0.0.0/8` trong phần mềm proxy và đặt trước các quy tắc khác; chỉ thêm vào danh sách bỏ qua có thể không đủ.
+- **Báo cổng đã bị chiếm:** trong Magpie, vào **Settings** → **Network and sharing** → **Gateway address** và đổi sang cổng khác; Claude Code, Codex đã kết nối sẽ tự đổi theo. Trên Windows, hệ thống cũng có thể đã giữ cổng này cho Hyper-V hoặc WSL; đổi cổng là xử lý được.
+- **Báo 502 với nội dung not an API reply:** địa chỉ bị điền sai. Quay lại bước 2 kiểm tra cả hai địa chỉ.
 - **Báo 401:** khóa không đầy đủ, có khoảng trắng hoặc đã bị tắt. Sửa nhà cung cấp, dán lại khóa đầy đủ.
+- **Hội thoại chính bình thường nhưng tạo tiêu đề hoặc subagent bị lỗi:** Claude Code chạy các tác vụ nhỏ ở tầng haiku. Trong trang **Agent**, ở dòng Claude Code, đặt tầng haiku thành mô hình có trong nhóm hiện tại, hoặc giống mô hình chính.
 
-Lỗi khác thì xem trước [Lỗi API thường gặp](/vi/faq/common-errors); vẫn không giải quyết được thì gửi ảnh chụp màn hình cho hỗ trợ, nhớ che khóa. Tài liệu chính thức: [Bắt đầu nhanh với Magpie](https://usemagpie.ai/docs/start).
+Lỗi khác thì xem trước [Lỗi API thường gặp](/vi/faq/common-errors); vẫn không giải quyết được thì gửi ảnh chụp màn hình cho hỗ trợ, nhớ che khóa. Tài liệu chính thức: [Bắt đầu nhanh với Magpie](https://usemagpie.ai/docs/start). Tên nút có thể thay đổi theo phiên bản.
 
 <span id="switch-back"></span>
 

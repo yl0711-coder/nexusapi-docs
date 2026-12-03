@@ -7,7 +7,7 @@ description: "Ajoutez un modèle personnalisé dans l'IDE ou la ligne de command
 
 ## 1. Préparer la clé et le modèle
 
-[Créez d'abord une clé](/fr/guide/api-key), puis, selon le groupe de la clé, copiez dans les [protocoles des modèles](/fr/developer/model-protocols) le nom d'un modèle recommandé pour Chat Completions, par exemple DeepSeek, GLM, Kimi ou Qwen. Il en va de même pour les modèles GPT : choisissez uniquement ceux recommandés pour Chat Completions, pas ceux recommandés pour Responses.
+[Créez d'abord une clé](/fr/guide/api-key), puis, selon le groupe de la clé, copiez dans les [protocoles des modèles](/fr/developer/model-protocols) le nom d'un modèle recommandé pour Chat Completions, par exemple DeepSeek, GLM, Kimi ou Qwen. Pour les modèles GPT, privilégiez ceux recommandés pour Chat Completions ; ceux recommandés pour Responses ne fonctionnent qu'en ligne de commande, voir la fin de l'étape 4.
 
 **Les modèles personnalisés de CodeBuddy prennent en charge uniquement le format OpenAI : les modèles Claude y sont déconseillés.** Au format OpenAI, les modèles Claude utilisent rarement le cache et la même conversation coûte nettement plus cher. Pour utiliser Claude, passez plutôt par [Claude Code](/fr/tools/claude-code).
 
@@ -16,7 +16,7 @@ description: "Ajoutez un modèle personnalisé dans l'IDE ou la ligne de command
 Installez seulement la forme dont vous avez besoin :
 
 - **IDE :** téléchargez le programme d'installation sur le [site officiel de CodeBuddy](https://www.codebuddy.cn), installez-le en suivant les instructions, puis lancez-le.
-- **Ligne de commande :** Node.js 18.20 ou supérieur est requis. Lancez les commandes ci-dessous dans le terminal, rouvrez le terminal après l'installation et continuez une fois le numéro de version affiché.
+- **Ligne de commande** (appelée aussi WorkBuddy Code CLI dans la documentation officielle) : Node.js 18.20 ou supérieur est requis ; si vous ne l'avez pas, téléchargez et installez la version LTS depuis le [site de Node.js](https://nodejs.org). Lancez les commandes ci-dessous dans le terminal (PowerShell sous Windows), rouvrez le terminal après l'installation et continuez une fois le numéro de version affiché.
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
@@ -25,7 +25,6 @@ codebuddy --version
 
 Si une connexion est demandée au démarrage, utilisez votre compte CodeBuddy comme indiqué ; ne saisissez pas la clé NexusAPI à cet endroit.
 
-Les noms de boutons et les captures de cette page ont été vérifiés sur **CodeBuddy 4.12.2** (Windows), et la partie ligne de commande sur **CodeBuddy CLI 2.188.1**. Sur une version plus ancienne ou plus récente, certains noms de boutons et certaines commandes peuvent différer.
 
 ## 3. IDE : ajouter un modèle personnalisé
 
@@ -42,6 +41,8 @@ Sous le panneau de conversation, cliquez sur le sélecteur de modèle (il affich
 | Nom du modèle | Le nom de modèle copié à l'étape 1 |
 
 **L'Endpoint doit être l'URL complète**, avec `/v1/chat/completions` ; s'arrêter à `/v1` fait échouer les appels. Dans les réglages avancés, cochez l'appel d'outils et l'entrée d'images selon les capacités du modèle ; en cas de doute, cochez seulement l'appel d'outils. Cliquez sur Enregistrer, puis sélectionnez le modèle ajouté dans le groupe **Custom models** du sélecteur de modèle.
+
+L'IDE lit aussi le fichier `models.json` de l'étape 4. Si vous ne trouvez pas les boutons ci-dessus, modifiez directement le fichier de configuration selon l'étape 4 : le résultat est le même.
 
 ## 4. Ligne de commande : modifier models.json
 
@@ -93,6 +94,30 @@ Remplacez `YOUR_MODEL_ID` par le nom de modèle copié à l'étape 1 et `YOUR_AP
 
 Après l'enregistrement, CodeBuddy recharge automatiquement la configuration, sans redémarrage.
 
+**Modèles GPT recommandés pour Responses (ligne de commande uniquement) :** ajoutez `"api": "openai-responses"` à l'entrée et remplacez `url` par `https://nexusapi.link/v1` ; le reste ne change pas :
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_GPT_MODEL_ID",
+      "name": "NexusAPI GPT",
+      "vendor": "OpenAI",
+      "api": "openai-responses",
+      "url": "https://nexusapi.link/v1",
+      "apiKey": "YOUR_API_KEY",
+      "supportsToolCall": true,
+      "supportsReasoning": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_GPT_MODEL_ID"
+  ]
+}
+```
+
+Pour utiliser les deux types de modèles, placez les deux entrées dans le même tableau `models` et indiquez les deux identifiants dans `availableModels`.
+
 ## 5. Démarrer et tester
 
 - **IDE :** sélectionnez le modèle ajouté dans le sélecteur de modèle et créez une conversation.
@@ -102,11 +127,13 @@ Envoyez « Réponds seulement : connexion réussie. Ne modifie aucun fichier. »
 
 ## 6. Blocages courants
 
-- **Interface introuvable :** l'adresse est incomplète ; ajoutez `/v1/chat/completions`.
+- **Interface introuvable :** l'adresse d'une entrée normale est incomplète ; ajoutez `/v1/chat/completions`. Une entrée avec `"api": "openai-responses"` s'arrête à `/v1`.
 - **Modèle absent en ligne de commande :** cet `id` ne figure pas dans `availableModels`, ou le fichier n'est pas dans le dossier utilisateur. Le fichier `.codebuddy/models.json` du projet est prioritaire et remplace la configuration utilisateur.
 - **Erreur 401 :** clé incomplète, avec des espaces ou désactivée ; recopiez la clé complète.
 - **Modèle inexistant :** le groupe de la clé ne propose pas ce modèle ; recopiez un nom de modèle du groupe actuel.
 - **Erreur d'appel d'outils :** ce modèle ne prend peut-être pas en charge l'appel d'outils. Choisissez un modèle qui le prend en charge.
+- **`npm install` lent ou en échec :** lancez `npm config set registry https://registry.npmmirror.com` pour utiliser un miroir en Chine continentale, puis relancez l'installation.
+- **Commande `codebuddy` introuvable :** rouvrez le terminal après l'installation. Si cela persiste, vérifiez que `node -v` affiche un numéro de version, puis relancez la commande d'installation.
 
 Pour les autres erreurs, consultez d'abord les [erreurs API courantes](/fr/faq/common-errors) ; si le problème persiste, envoyez une capture des réglages du modèle au support en masquant la clé. Documentation officielle : [guide d'installation](https://www.codebuddy.cn/docs/cli/installation) · [configuration de models.json](https://www.codebuddy.cn/docs/cli/models). Les libellés des boutons peuvent varier selon la version.
 

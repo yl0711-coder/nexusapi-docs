@@ -15,7 +15,6 @@ description: "Thêm mô hình tùy chỉnh trong cài đặt WorkBuddy, điền 
 
 Mở [trang chính thức WorkBuddy](https://www.workbuddy.cn), tải bộ cài cho hệ điều hành của bạn rồi cài. Mở ứng dụng và hoàn tất khởi tạo theo trình hướng dẫn. Nếu đã cài, xác nhận giao diện chính mở bình thường rồi tiếp tục.
 
-Tên nút và ảnh chụp trong trang này được đối chiếu với **WorkBuddy 5.12.2** (Windows). Ở bản cũ hơn hoặc mới hơn, một số nút có thể có tên khác.
 
 ## 3. Thêm mô hình tùy chỉnh
 
@@ -39,15 +38,13 @@ Mục **辅助任务模型** ở phía dưới trang Cài đặt dùng để ch�
 
 Cấu hình và khóa chỉ được lưu trên máy trong `models.json`: `~/.workbuddy/models.json` (Windows: `%USERPROFILE%\.workbuddy\models.json`), không gửi file này cho người khác.
 
-Tệp là một mảng ở cấp cao nhất, khác với `models.json` của CodeBuddy (một đối tượng `{"models": [...]}`). Không sao chép ví dụ giữa hai bên.
-
 ## 4. Gửi tin nhắn kiểm tra
 
 Tạo hội thoại mới, gửi “Chỉ trả lời: kết nối thành công. Không sửa file.” Nhận đủ câu trả lời rồi kiểm tra mô hình và nhóm của lượt này trong [nhật ký](https://nexusapi.link/usage-logs/common). Lượt thử này tiêu thụ một lượng nhỏ số dư.
 
 ## 5. Lỗi hay gặp
 
-- **Mô hình hiện màu xám, không chọn được:** cấu hình chưa điền đủ; bổ sung địa chỉ, khóa và tên mô hình rồi lưu lại.
+- **Mô hình bị xám, không chọn được, hoặc mã lỗi 4100:** cấu hình chưa đầy đủ. Nhấn **Đi tới cấu hình** (前往配置) cạnh mô hình, điền đủ địa chỉ và API Key rồi lưu.
 - **Báo không tìm thấy giao diện:** kiểm tra có bật công tắc **Giao thức tùy chỉnh** (自定义协议) không; tắt nó đi, địa chỉ chỉ điền đến `/v1`.
 - **Báo 401 hoặc xác thực thất bại:** khóa không đầy đủ, có khoảng trắng hoặc đã bị tắt; sao chép lại khóa đầy đủ.
 - **Báo mô hình không tồn tại:** tên mô hình phải là ID mô hình; cũng có thể nhóm của khóa không có mô hình đó, hãy sao chép lại theo nhóm hiện tại.

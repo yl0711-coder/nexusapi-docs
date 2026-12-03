@@ -1,6 +1,6 @@
 ---
 title: "Magpie 安裝與設定"
-description: "新增 NexusAPI 自訂供應商，選一個協定的 Base URL 填一次，再為 Claude Code 或 Codex 選模型。"
+description: "新增 NexusAPI 自訂供應商，依要用的 Agent 填協定位址，再為 Claude Code 或 Codex 選模型。"
 ---
 
 **Magpie 只管理設定，不能取代 Claude Code 或 Codex 本身。** 先按 [Claude Code](/zh-TW/tools/claude-code) 或 [Codex CLI](/zh-TW/tools/codex-cli) 教學，只做安裝那一步，再回到本頁。已安裝就直接繼續，不必再手動修改它們的設定檔。
@@ -9,7 +9,7 @@ Magpie 在本機執行一個閘道（`127.0.0.1:3425`），Claude Code、Codex �
 
 ## 1. 安裝 Magpie
 
-開啟 [Magpie 官網](https://usemagpie.ai)，按系統下載安裝檔，支援 macOS、Windows 和 Linux。**Windows 請用安裝檔安裝，不要執行下面的指令**；macOS 和 Linux 也可以在終端機安裝：
+開啟 [Magpie 官網](https://usemagpie.ai)，按系統下載安裝檔，支援 macOS、Windows 和 Linux。Windows 下載安裝檔安裝即可；macOS 和 Linux 也可以在終端機安裝：
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -17,7 +17,6 @@ curl -fsSL https://usemagpie.ai/install.sh | sh
 
 裝好後，Magpie 常駐選單列或系統匣。關掉視窗不等於結束程式；完全結束 Magpie 後閘道也會停止，Claude Code、Codex 就連不上了。
 
-本頁的按鈕名稱和截圖按 **Magpie 0.1.5382**（Windows 版）核對。版本較早或較新時，個別按鈕名稱可能不同。
 
 ## 2. 新增自訂供應商
 
@@ -28,23 +27,23 @@ curl -fsSL https://usemagpie.ai/install.sh | sh
 | 欄位 | 填什麼 |
 | --- | --- |
 | 名稱 | NexusAPI |
-| Base URL | 只填一次，依下面的協定表選一項 |
-| 模型 | 要用的模型 ID，英文逗號分隔，例如 `claude-sonnet-5,gpt-5.5` |
+| Base URL | 依下一張表，用哪個 Agent 就填哪個協定 |
+| 模型 | 要用的模型 ID，多個用英文逗號分隔 |
 | 金鑰 | 自己的完整 NexusAPI Key |
 
-Base URL 上方是一排協定標籤。選一個標籤填對應位址，填一次就夠了，其餘標籤不用管：
+Base URL 上方是一排協定標籤，每個標籤各填各的位址：
 
-| 協定標籤 | Base URL 填什麼 |
-| --- | --- |
-| OpenAI 兼容 | `https://nexusapi.link/v1` |
-| OpenAI Responses | `https://nexusapi.link/v1` |
-| Anthropic 兼容 | `https://nexusapi.link` |
+| 協定標籤 | 什麼時候填 | Base URL |
+| --- | --- | --- |
+| Anthropic 兼容 | 用 Claude Code | `https://nexusapi.link` |
+| OpenAI Responses | 用 Codex | `https://nexusapi.link/v1` |
+| OpenAI 兼容 | 本頁用不到，可不填 | `https://nexusapi.link/v1` |
 
-OpenAI 相容和 OpenAI Responses 填到 `/v1` 為止，Anthropic 相容填根位址，都不要再加 `/chat/completions`、`/v1/responses` 或 `/v1/messages`。
+兩個 Agent 都用，就兩個標籤都填。位址只寫到 `/v1` 或根位址，不要再加 `/chat/completions`、`/v1/responses` 或 `/v1/messages`。
 
-模型可以按模型 ID 直接填，也可以點 **获取模型** 從供應商拉取後勾選。位址和模型填好後點 **检测协议**，逐個檢測已選模型。
+**使用 Claude 模型時，必須填 Anthropic 兼容位址。** 沒填時，Claude Code 的請求會被轉成 OpenAI 格式，快取很難命中、費用偏高，也容易出錯。
 
-**使用 Claude 模型時，選 Anthropic 兼容**，填根位址。選 OpenAI 兼容時，Claude Code 的請求會被轉成 OpenAI 格式，快取很難命中、費用偏高，也容易出錯。用 Codex 的，選 **OpenAI Responses**。
+模型也可以點 **获取模型** 拉取後勾選。都填好後點 **检测协议**，逐個檢測已選模型，通過後儲存。
 
 金鑰儲存在 `~/.config/magpie/providers.json`（Windows 為 `%USERPROFILE%\.config\magpie\providers.json`），只有目前電腦帳戶可讀。不要把這個檔案傳給別人，也不要提交到程式碼儲存庫。
 
@@ -59,15 +58,18 @@ OpenAI 相容和 OpenAI Responses 填到 `/v1` 為止，Anthropic 相容填根�
 
 Claude Code 請選 Claude 模型。選 GPT 等其他模型需要 Magpie 做跨協定轉換，可能出現錯誤；遇到錯誤先換回 Claude 模型，再把錯誤截圖傳給客服。
 
-切到 **Agent** 頁。「快速上手」第 2 步是 **接入一个 agent**，卡片上列的是 Magpie 在這台電腦上找到的 Agent；點 **Claude Code** 或 **Codex** 卡片完成接入，沒裝的不會出現在這裡。接入後點這一列的模型，選擇 NexusAPI 下對應的模型；清單裡沒有時，可以直接輸入複製的模型名稱。選好後，Magpie 會把模型寫進這個 Agent 自己的設定檔，只改需要的幾項，原有註解和其他設定保留。
+切到 **Agent** 頁，先接入要用的 Agent：
+
+- 第一次使用時，頁面上有「快速上手」，在 **接入一个 agent** 裡點 **Claude Code** 或 **Codex** 卡片。這裡只列出這台電腦上已安裝的 Agent。
+- 沒有「快速上手」時，在 Agent 清單裡打開這一列右側的開關。
 
 ![Agent 頁「接入一个 agent」下的 Claude Code 與 Codex 卡片](/images/magpie/agent-quickstart-connect.png)
 
-接入後，Magpie 裡設定的模型會以 magpie 供應商的身分出現在這個 Agent 自己的模型清單裡，也能在 Claude Code 的 `/model` 裡切換。清單頂端的搜尋框可以按名稱篩選，也可以直接輸入模型 ID，不必翻清單。
-
-如果看不到「快速上手」（之前關掉過，或已經完成了），Agent 頁會直接列出 **讓 agent 用上你在 magpie 裡配的模型**：每個 Agent 一列，左邊是名稱和目前狀態，中間是模型下拉，右邊是開關。開啟這一列的開關就是接入，模型在中間選定，未選時顯示「預設」；把開關關回去，就還原這個 Agent 原本的設定。
-
 ![Agent 頁的 Agent 清單，每一列右側是接入開關](/images/magpie/agent-connect-list.png)
+
+接入後點這一列的模型下拉選單，選擇 NexusAPI 下對應的模型；清單頂端的搜尋框可以按名稱篩選，也可以直接輸入複製的模型 ID。不要選 `auto/` 開頭的路由組：Magpie 裡還有其他供應商提供同名模型時，會自動建這種組，請求可能被分到其他供應商。選好後，Magpie 會把模型寫進這個 Agent 自己的設定檔，只改需要的幾項，原有註解和其他設定保留。
+
+Codex 那一列下方有推理強度滑桿，保持預設即可；要調整，只選模型支援的檔位，否則會報 400。
 
 已經開啟的會話仍用原來的模型。請開一個新會話；使用 Codex 的，還要重啟 Codex 應用程式和已開啟的 `codex` 會話。
 
@@ -90,14 +92,19 @@ codex
 
 傳送「請只回覆：連線成功，不要修改檔案」。收到完整回覆，再到[使用日誌](https://nexusapi.link/usage-logs/common)確認本次模型和分組。Magpie 自己的 **用量** 頁只作參考，以 NexusAPI 使用日誌為準。測試會消耗少量額度。
 
+想確認請求確實經過 Magpie 送到了 NexusAPI：Claude Code 裡輸入 `/model`，目前模型旁會標 “via magpie”；Magpie 的 **路由** 頁會列出每個請求送給了哪個供應商。
+
 ## 5. 常見卡點
 
 - **選不到模型：** 在 **Agent** 頁直接輸入複製的模型名稱。呼叫報錯時，檢查位址是否多寫了路徑（只寫到 `/v1` 或根位址），以及這把 Key 的分組是否有該模型。
 - **仍請求原來的服務：** 那一列沒選中 NexusAPI 的模型，或切換後沒開新會話。
-- **提示連不上閘道：** Magpie 沒在執行，或代理軟體接管了 `127.0.0.1:3425`。把本機位址加入代理的直連規則。
+- **提示連不上閘道，或報 502 但 Magpie 路由頁沒有這筆請求：** Magpie 沒在執行，或代理軟體（Clash、Surge 等開了系統代理或 TUN 模式）把送往 `127.0.0.1:3425` 的請求轉走了。在代理軟體裡加一條 `127.0.0.0/8` 直連規則，放在其他規則前面；只加到「繞過」清單不一定夠。
+- **提示連接埠被占用：** 在 Magpie **設定** → **網路與共享** → **閘道位址** 換一個連接埠，已接入的 Claude Code、Codex 會一起改過去。Windows 上也可能是系統為 Hyper-V、WSL 保留了這個連接埠，同樣換連接埠即可。
+- **報 502，提示 not an API reply：** 位址填錯了，回第 2 步檢查兩個位址。
 - **提示 401：** Key 不完整、帶空格或已停用。編輯供應商，重新貼上完整 Key。
+- **主對話正常，但產生標題、子代理時報錯：** Claude Code 的小任務走 haiku 檔位。在 **Agent** 頁 Claude Code 那一列，把 haiku 檔位改成目前分組裡有的模型，或改成和主模型一樣。
 
-其他錯誤先看[錯誤處理](/zh-TW/faq/common-errors)；仍無法解決，把截圖傳給客服，遮住 Key。官方文件：[Magpie 快速上手](https://usemagpie.ai/docs/zh/start)。
+其他錯誤先看[錯誤處理](/zh-TW/faq/common-errors)；仍無法解決，把截圖傳給客服，遮住 Key。官方文件：[Magpie 快速上手](https://usemagpie.ai/docs/zh/start)。按鈕名稱可能隨版本變更。
 
 <span id="switch-back"></span>
 

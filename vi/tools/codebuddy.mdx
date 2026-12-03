@@ -7,7 +7,7 @@ description: "Thêm mô hình tùy chỉnh trong CodeBuddy IDE hoặc dòng lệ
 
 ## 1. Chuẩn bị khóa và mô hình
 
-[Tạo khóa](/vi/guide/api-key) trước, rồi theo nhóm của khóa, sao chép tên mô hình đề xuất Chat Completions trong [giao thức mô hình đề xuất](/vi/developer/model-protocols), ví dụ DeepSeek, GLM, Kimi, Qwen. Mô hình GPT cũng vậy: chỉ chọn mô hình đề xuất Chat Completions, không dùng mô hình đề xuất Responses ở đây.
+[Tạo khóa](/vi/guide/api-key) trước, rồi theo nhóm của khóa, sao chép tên mô hình đề xuất Chat Completions trong [giao thức mô hình đề xuất](/vi/developer/model-protocols), ví dụ DeepSeek, GLM, Kimi, Qwen. Với GPT, ưu tiên mô hình đề xuất Chat Completions; mô hình GPT đề xuất Responses chỉ dùng được trên dòng lệnh, xem cuối bước 4.
 
 **Mô hình tùy chỉnh của CodeBuddy chỉ hỗ trợ định dạng OpenAI, không nên dùng mô hình Claude ở đây.** Khi mô hình Claude đi qua định dạng OpenAI, bộ nhớ đệm (cache) rất khó trúng, cùng một hội thoại sẽ tốn chi phí cao hơn rõ rệt. Muốn dùng Claude, hãy chuyển sang [Claude Code](/vi/tools/claude-code).
 
@@ -16,7 +16,7 @@ description: "Thêm mô hình tùy chỉnh trong CodeBuddy IDE hoặc dòng lệ
 Chỉ cài dạng bạn cần dùng:
 
 - **IDE:** mở [trang chính thức CodeBuddy](https://www.codebuddy.cn) tải bộ cài, cài theo hướng dẫn rồi khởi động.
-- **Dòng lệnh:** cần Node.js 18.20 trở lên. Chạy lệnh dưới đây trong terminal, cài xong mở lại terminal, thấy số phiên bản rồi mới tiếp tục.
+- **Dòng lệnh** (tài liệu chính thức còn gọi là WorkBuddy Code CLI): cần Node.js 18.20 trở lên; nếu chưa có, tải và cài bản LTS từ [trang Node.js](https://nodejs.org). Chạy các lệnh bên dưới trong terminal (Windows dùng PowerShell), cài xong mở lại terminal và tiếp tục khi thấy số phiên bản.
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
@@ -25,7 +25,6 @@ codebuddy --version
 
 Nếu khi khởi động được yêu cầu đăng nhập, hãy đăng nhập bằng tài khoản CodeBuddy theo hướng dẫn, không điền khóa NexusAPI ở đây.
 
-Tên nút và ảnh chụp trong trang này được đối chiếu với **CodeBuddy 4.12.2** (Windows), phần dòng lệnh đối chiếu với **CodeBuddy CLI 2.188.1**. Ở phiên bản cũ hơn hoặc mới hơn, một số tên nút và lệnh có thể khác.
 
 ## 3. IDE: thêm mô hình tùy chỉnh
 
@@ -42,6 +41,8 @@ Bấm ô chọn mô hình bên dưới bảng hội thoại (ô hiển thị `Au
 | Tên mô hình | Tên mô hình đã sao chép ở bước 1 |
 
 **Endpoint phải điền địa chỉ đầy đủ**, có `/v1/chat/completions`; chỉ điền đến `/v1` sẽ gọi thất bại. Trong cài đặt nâng cao, tích gọi công cụ, nhập hình ảnh theo khả năng của mô hình; chưa chắc thì chỉ tích gọi công cụ trước. Bấm lưu, rồi trong ô chọn mô hình, chọn mô hình vừa thêm ở nhóm **Custom models**.
+
+IDE cũng đọc `models.json` ở bước 4. Nếu không tìm thấy các nút ở trên, hãy sửa file cấu hình theo bước 4, kết quả như nhau.
 
 ## 4. Dòng lệnh: sửa models.json
 
@@ -93,6 +94,30 @@ Thay `YOUR_MODEL_ID` bằng tên mô hình đã sao chép ở bước 1, `YOUR_A
 
 Sau khi lưu, CodeBuddy tự tải lại, không cần khởi động lại.
 
+**Mô hình GPT đề xuất Responses (chỉ dòng lệnh):** thêm `"api": "openai-responses"` vào mục này và đổi `url` thành `https://nexusapi.link/v1`, phần còn lại giữ nguyên:
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_GPT_MODEL_ID",
+      "name": "NexusAPI GPT",
+      "vendor": "OpenAI",
+      "api": "openai-responses",
+      "url": "https://nexusapi.link/v1",
+      "apiKey": "YOUR_API_KEY",
+      "supportsToolCall": true,
+      "supportsReasoning": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_GPT_MODEL_ID"
+  ]
+}
+```
+
+Muốn dùng cả hai loại mô hình, đặt cả hai mục vào cùng mảng `models` và ghi cả hai ID trong `availableModels`.
+
 ## 5. Khởi động và kiểm tra
 
 - **IDE:** chọn mô hình vừa thêm trong ô chọn mô hình, tạo hội thoại mới.
@@ -102,11 +127,13 @@ Gửi “Chỉ trả lời: kết nối thành công. Không sửa file.” Nh�
 
 ## 6. Lỗi hay gặp
 
-- **Báo không tìm thấy giao diện:** địa chỉ chưa đầy đủ, thêm `/v1/chat/completions`.
+- **Báo không tìm thấy giao diện:** địa chỉ của mục thông thường chưa đầy đủ, thêm `/v1/chat/completions`; mục có `"api": "openai-responses"` chỉ điền đến `/v1`.
 - **Dòng lệnh không thấy mô hình:** `availableModels` không có `id` này, hoặc file không nằm trong thư mục người dùng. `.codebuddy/models.json` trong dự án có mức ưu tiên cao hơn và sẽ ghi đè cấu hình người dùng.
 - **Báo 401:** khóa không đầy đủ, có khoảng trắng hoặc đã bị tắt; sao chép lại khóa đầy đủ.
 - **Báo mô hình không tồn tại:** nhóm của khóa không có mô hình đó; sao chép lại tên mô hình theo nhóm hiện tại.
 - **Lỗi gọi công cụ:** mô hình này có thể không hỗ trợ gọi công cụ, hãy đổi sang mô hình có hỗ trợ.
+- **`npm install` chậm hoặc thất bại:** chạy `npm config set registry https://registry.npmmirror.com` để dùng mirror tại Trung Quốc đại lục, rồi cài lại.
+- **Không tìm thấy lệnh `codebuddy`:** mở lại terminal sau khi cài. Nếu vẫn lỗi, kiểm tra `node -v` có hiện số phiên bản không, rồi chạy lại lệnh cài.
 
 Lỗi khác thì xem trước [Lỗi API thường gặp](/vi/faq/common-errors); vẫn không giải quyết được thì gửi ảnh chụp cài đặt mô hình cho hỗ trợ, nhớ che khóa. Tài liệu chính thức: [Hướng dẫn cài đặt](https://www.codebuddy.cn/docs/cli/installation) · [Cấu hình models.json](https://www.codebuddy.cn/docs/cli/models). Tên nút có thể thay đổi theo phiên bản.
 

@@ -7,7 +7,7 @@ description: "Add a custom model in the CodeBuddy IDE or CLI, enter the full end
 
 ## 1. Prepare a key and model
 
-First [create a key](/en/guide/api-key). Then, for your key's group, copy a model name recommended for Chat Completions from [model protocols](/en/developer/model-protocols), such as DeepSeek, GLM, Kimi or Qwen. GPT models too: choose only ones recommended for Chat Completions, not ones recommended for Responses.
+First [create a key](/en/guide/api-key). Then, for your key's group, copy a model name recommended for Chat Completions from [model protocols](/en/developer/model-protocols), such as DeepSeek, GLM, Kimi or Qwen. For GPT, prefer models recommended for Chat Completions; GPT models recommended for Responses work only in the CLI, as described at the end of step 4.
 
 **CodeBuddy custom models support only OpenAI format, so Claude models are not recommended here.** When Claude models use OpenAI format, the cache rarely hits, so the same conversation costs noticeably more. To use Claude, use [Claude Code](/en/tools/claude-code) instead.
 
@@ -16,7 +16,7 @@ First [create a key](/en/guide/api-key). Then, for your key's group, copy a mode
 Install only the one you need:
 
 - **IDE:** download the installer from the [CodeBuddy website](https://www.codebuddy.cn), install it as prompted and launch it.
-- **CLI:** requires Node.js 18.20 or later. Run the commands below in a terminal, reopen the terminal after installation, and continue once you see a version number.
+- **CLI** (also called WorkBuddy Code CLI in the official docs): requires Node.js 18.20 or later; if you do not have it, download and install the LTS version from the [Node.js website](https://nodejs.org). Run the commands below in a terminal (PowerShell on Windows), reopen the terminal after installation, and continue once you see a version number.
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
@@ -25,7 +25,6 @@ codebuddy --version
 
 If you are asked to sign in at startup, follow the prompts with your CodeBuddy account. Do not enter your NexusAPI key there.
 
-The button names and screenshots on this page were checked against **CodeBuddy 4.12.2** (Windows), and the command-line part against **CodeBuddy CLI 2.188.1**. On older or newer versions, some button names and commands may differ.
 
 ## 3. IDE: add a custom model
 
@@ -42,6 +41,8 @@ Click the model selector below the chat panel (it shows `Auto` or the current mo
 | Model name | The model name copied in step 1 |
 
 **The endpoint must be the full URL**, including `/v1/chat/completions`. Entering only up to `/v1` makes calls fail. In advanced settings, check tool calling and image input according to the model's capabilities; if unsure, check only tool calling at first. Click Save, then select the new model under the **Custom models** group in the model selector.
+
+The IDE also reads the `models.json` from step 4. If you cannot find the buttons above, edit the configuration file as described in step 4; the result is the same.
 
 ## 4. CLI: edit models.json
 
@@ -93,6 +94,30 @@ Replace `YOUR_MODEL_ID` with the model name copied in step 1 and `YOUR_API_KEY` 
 
 After you save, CodeBuddy reloads it automatically; no restart is needed.
 
+**GPT models recommended for Responses (CLI only):** add `"api": "openai-responses"` to the entry and change `url` to `https://nexusapi.link/v1`; keep the rest the same:
+
+```json
+{
+  "models": [
+    {
+      "id": "YOUR_GPT_MODEL_ID",
+      "name": "NexusAPI GPT",
+      "vendor": "OpenAI",
+      "api": "openai-responses",
+      "url": "https://nexusapi.link/v1",
+      "apiKey": "YOUR_API_KEY",
+      "supportsToolCall": true,
+      "supportsReasoning": true
+    }
+  ],
+  "availableModels": [
+    "YOUR_GPT_MODEL_ID"
+  ]
+}
+```
+
+To use both kinds of model, put both entries in the same `models` array and list both IDs in `availableModels`.
+
 ## 5. Start and test
 
 - **IDE:** select the new model in the model selector and start a new conversation.
@@ -102,11 +127,13 @@ Send “Reply only: connection successful. Do not modify files.” Check for a c
 
 ## 6. Common problems
 
-- **Endpoint not found:** the URL is incomplete; add `/v1/chat/completions`.
+- **Endpoint not found:** a regular entry's URL is incomplete; add `/v1/chat/completions`. An entry with `"api": "openai-responses"` ends at `/v1`.
 - **CLI does not show the model:** this `id` is missing from `availableModels`, or the file is not in your user folder. A project's `.codebuddy/models.json` takes priority and overrides the user configuration.
 - **401 error:** the key is incomplete, contains spaces or is disabled. Copy the complete key again.
 - **Model does not exist:** this key's group does not include the model. Copy a model name again for your current group.
 - **Tool calling errors:** this model may not support tool calling. Switch to a model that does.
+- **`npm install` is slow or fails:** run `npm config set registry https://registry.npmmirror.com` to use a mirror in mainland China, then install again.
+- **`codebuddy` command not found:** reopen the terminal after installing. If it still fails, check that `node -v` shows a version number, then run the install command again.
 
 For other errors, check [Common API errors](/en/faq/common-errors) first. If that does not solve it, send support a screenshot of the model settings with the key hidden. Official docs: [Installation guide](https://www.codebuddy.cn/docs/cli/installation) · [models.json configuration](https://www.codebuddy.cn/docs/cli/models). Button labels can vary by version.
 

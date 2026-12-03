@@ -15,7 +15,6 @@ description: "Ajoutez un modèle personnalisé dans les paramètres de WorkBuddy
 
 Ouvrez le [site officiel de WorkBuddy](https://www.workbuddy.cn), téléchargez le programme d'installation de votre système et installez-le. Ouvrez l'application et terminez l'initialisation avec l'assistant. Si elle est déjà installée, vérifiez que l'écran principal s'ouvre normalement avant de continuer.
 
-Les noms de boutons et les captures de cette page ont été vérifiés dans **WorkBuddy 5.12.2** (Windows). Sur une version plus ancienne ou plus récente, certains libellés peuvent différer.
 
 ## 3. Ajouter un modèle personnalisé
 
@@ -39,15 +38,13 @@ La section **Modèle des tâches auxiliaires** (辅助任务模型), plus bas da
 
 La configuration et la clé sont enregistrées uniquement en local, dans le fichier `models.json` : `~/.workbuddy/models.json` (Windows : `%USERPROFILE%\.workbuddy\models.json`). N'envoyez pas ce fichier à d'autres personnes.
 
-Le fichier est un tableau de premier niveau, alors que le `models.json` de CodeBuddy est un objet `{"models": [...]}`. Ne copiez pas les exemples de l'un à l'autre.
-
 ## 4. Envoyer un message de test
 
 Créez une conversation et envoyez « Réponds seulement : connexion réussie. Ne modifie aucun fichier. » Après une réponse complète, vérifiez le modèle et le groupe de cet appel dans les [journaux](https://nexusapi.link/usage-logs/common). Le test consomme un peu de crédit.
 
 ## 5. Blocages courants
 
-- **Modèle grisé, impossible à sélectionner :** la configuration est incomplète ; complétez l'adresse, la clé et le nom du modèle, puis enregistrez.
+- **Modèle grisé, impossible à sélectionner, ou code d'erreur 4100 :** la configuration est incomplète. Cliquez sur **Aller à la configuration** (前往配置) à côté du modèle, complétez l'adresse et la clé API, puis enregistrez.
 - **Interface introuvable :** vérifiez si l'option **Protocole personnalisé** est activée ; désactivez-la et gardez une adresse qui s'arrête à `/v1`.
 - **Erreur 401 ou échec d'authentification :** clé incomplète, avec des espaces ou désactivée ; recopiez la clé complète.
 - **Modèle inexistant :** le nom du modèle doit être l'ID du modèle ; il est aussi possible que le groupe de la clé ne propose pas ce modèle ; recopiez un nom du groupe actuel.

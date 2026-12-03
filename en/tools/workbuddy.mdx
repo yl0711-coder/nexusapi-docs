@@ -15,7 +15,6 @@ First [create a key](/en/guide/api-key). Then, for your key's group, copy a mode
 
 Open the [WorkBuddy website](https://www.workbuddy.cn), download the installer for your system and install it. Open the app and complete the setup wizard. If it is already installed, confirm that the main window opens normally before continuing.
 
-The button names and screenshots on this page were checked against **WorkBuddy 5.12.2** (Windows). On an older or newer build, some buttons may be labelled differently.
 
 ## 3. Add a custom model
 
@@ -39,15 +38,13 @@ The **Auxiliary task model** (辅助任务模型) section further down the Setti
 
 The settings and key are stored only on your computer in `models.json`: `~/.workbuddy/models.json` (Windows: `%USERPROFILE%\.workbuddy\models.json`). Do not send this file to others.
 
-The file is a top-level array, which differs from CodeBuddy's `models.json` (an object with `{"models": [...]}`). Do not copy examples between the two.
-
 ## 4. Send a test message
 
 Start a new conversation and send “Reply only: connection successful. Do not modify files.” Check for a complete reply, then confirm the model and group in [Usage Logs](https://nexusapi.link/usage-logs/common). The test uses a little credit.
 
 ## 5. Common problems
 
-- **Model is grayed out and cannot be selected:** the configuration is incomplete. Fill in the URL, key and model name, then save.
+- **Model is grayed out and cannot be selected, or error code 4100:** the configuration is incomplete. Click **Go to configuration** (前往配置) next to the model, fill in the URL and API Key, then save.
 - **Endpoint not found:** check whether the **Custom protocol** toggle is on. Turn it off and enter the URL only up to `/v1`.
 - **401 or authentication error:** the key is incomplete, contains spaces or is disabled. Copy the complete key again.
 - **Model does not exist:** enter the model ID as the model name. This key's group may also not include the model; copy one again for your current group.
