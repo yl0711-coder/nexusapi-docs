@@ -47,7 +47,7 @@ Pour copier l'adresse de la plateforme, cliquez sur **Adresses API** en haut à 
 
 **Utilisez cette clé, pas un jeton d'accès de Sécurité et accès.**
 
-**Copier les infos de connexion**, dans le menu de la ligne, copie l’adresse et la clé complète. **Ce n’est pas un lien à partager publiquement.** Utilisez-le uniquement dans un logiciel de confiance prenant explicitement en charge ce format ; sinon, copiez la clé séparément. N’envoyez pas ces informations dans un groupe ni au support.
+**Copier les infos de connexion**, dans le menu de la ligne, copie l'adresse et la clé complète. **Ce n'est pas un lien à partager publiquement.** Utilisez-le uniquement dans un logiciel de confiance prenant explicitement en charge ce format ; sinon, copiez la clé séparément. N'envoyez pas ces informations dans un groupe ni au support.
 
 <span id="key-leak"></span>
 
@@ -84,30 +84,30 @@ Si le groupe affiche **Groupe utilisateur**, **Hérité**, **Inter-groupes** ou 
 
 | Restriction | Réglage |
 | --- | --- |
-| Crédit restant de la clé | Dans **Paramètres de quota**, désactivez **Quota illimité** et saisissez la quantité dans l’unité affichée |
+| Crédit restant de la clé | Dans **Paramètres de quota**, désactivez **Quota illimité** et saisissez la quantité dans l'unité affichée |
 | Date limite | Choisissez date et heure dans **Heure d'expiration**, ou cliquez sur **Jamais** pour aucune échéance |
 | Modèles autorisés | Dans **Paramètres avancés**, sélectionnez les modèles sous **Limites du modèle** |
 | IP sources | Suivez le [guide IP](/fr/guide/ip-whitelist) |
 
-**Le quota correspond au restant, pas à un paiement ni à une somme à ajouter.** Si le champ affiche `$`, saisir `10` fixe le restant à `$10` de crédits du compte, pas à 10 CNY ni à 10 ajoutés au précédent quota. Suivez l’unité affichée.
+**Le quota correspond au restant, pas à un paiement ni à une somme à ajouter.** Si le champ affiche `$`, saisir `10` fixe le restant à `$10` de crédits du compte, pas à 10 CNY ni à 10 ajoutés au précédent quota. Suivez l'unité affichée.
 
-Ce n’est pas un budget réinitialisé chaque mois. Le compte doit toujours avoir du solde ou un forfait applicable. Le quota illimité retire seulement la limite propre à cette clé.
+Ce n'est pas un budget réinitialisé chaque mois. Le compte doit toujours avoir du solde ou un forfait applicable. Le quota illimité retire seulement la limite propre à cette clé.
 
 Vider toutes les sélections de modèles retire la restriction supplémentaire de la clé, **sans débloquer les modèles absents de son groupe**. Pour changer de modèle ou de groupe, suivez les étapes précédentes.
 
 Utilisez des clés distinctes et reconnaissables pour chaque logiciel, par exemple `Ordinateur bureau` et `Application serveur`. Évitez de partager temporairement une clé illimitée et sans expiration.
 
-Si Claude Code utilise des modèles auxiliaires, autorisez également ceux dont la disponibilité a été confirmée. N’autoriser que le modèle principal peut faire échouer certaines opérations. Utilisez les noms du [guide](/fr/tools/claude-code) ou confirmés par le support.
+Si Claude Code utilise des modèles auxiliaires, autorisez également ceux dont la disponibilité a été confirmée. N'autoriser que le modèle principal peut faire échouer certaines opérations. Utilisez les noms du [guide](/fr/tools/claude-code) ou confirmés par le support.
 
 <span id="key-status"></span>
 
 ## Suspendre, réactiver ou supprimer une clé
 
-- **Suspendre** : cliquez sur le bouton d’alimentation **Désactiver**, puis vérifiez l’état **Désactivé** sur la ligne. Les requêtes suivantes avec cette clé seront refusées.
-- **Réactiver** : utilisez **Activer** au même endroit. Si elle est expirée ou épuisée, modifiez d’abord la date ou le quota restant, enregistrez, puis activez. Des clics répétés ne corrigent pas ces limites.
-- **Retirer définitivement de l’usage** : choisissez **Supprimer** dans le menu de la ligne après avoir vérifié qu’aucun logiciel n’en dépend, puis suivez la confirmation. Ce n’est pas une pause temporaire.
+- **Suspendre** : cliquez sur le bouton d'alimentation **Désactiver**, puis vérifiez l'état **Désactivé** sur la ligne. Les requêtes suivantes avec cette clé seront refusées.
+- **Réactiver** : utilisez **Activer** au même endroit. Si elle est expirée ou épuisée, modifiez d'abord la date ou le quota restant, enregistrez, puis activez. Des clics répétés ne corrigent pas ces limites.
+- **Retirer définitivement de l'usage** : choisissez **Supprimer** dans le menu de la ligne après avoir vérifié qu'aucun logiciel n'en dépend, puis suivez la confirmation. Ce n'est pas une pause temporaire.
 
-Fermer le navigateur ou se déconnecter ne désactive pas la clé. En cas de consommation suspecte, désactivez-la d’abord, puis [vérifiez ses journaux](/fr/billing/usage-and-billing#find-key-usage).
+Fermer le navigateur ou se déconnecter ne désactive pas la clé. En cas de consommation suspecte, désactivez-la d'abord, puis [vérifiez ses journaux](/fr/billing/usage-and-billing#find-key-usage).
 
 <span id="key-troubleshooting"></span>
 
@@ -118,6 +118,6 @@ Fermer le navigateur ou se déconnecter ne désactive pas la clé. En cas de con
 | Désactivation ou expiration | Retrouvez la clé réellement utilisée et vérifiez son état et son échéance |
 | Crédit disponible | Vérifiez le portefeuille et le quota restant de la clé. Un quota illimité ne signifie pas un compte approvisionné |
 | Modèle autorisé | Vérifiez les modèles du groupe et les limites de la clé, y compris les auxiliaires nécessaires à Claude Code |
-| IP autorisée | Si l’erreur refuse explicitement l’IP, vérifiez la sortie réelle selon le [guide](/fr/guide/ip-whitelist). N’autorisez pas toutes les IP |
+| IP autorisée | Si l'erreur refuse explicitement l'IP, vérifiez la sortie réelle selon le [guide](/fr/guide/ip-whitelist). N'autorisez pas toutes les IP |
 
-Si l’échec persiste, conservez l’erreur exacte et suivez le [dépannage](/fr/faq/self-check). Ne multipliez pas les essais et n’envoyez jamais la clé complète au support.
+Si l'échec persiste, conservez l'erreur exacte et suivez le [dépannage](/fr/faq/self-check). Ne multipliez pas les essais et n'envoyez jamais la clé complète au support.

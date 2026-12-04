@@ -3,13 +3,13 @@ title: "Install and configure Magpie"
 description: "Add NexusAPI as a custom provider, fill in the protocol address for each agent you use, then choose models for Claude Code or Codex."
 ---
 
-**Magpie only manages settings; it does not replace Claude Code or Codex itself.** First follow the [Claude Code](/en/tools/claude-code) or [Codex CLI](/en/tools/codex-cli) guide, completing only the installation step, then return here. If already installed, continue; you do not need to edit their configuration files manually.
+**Magpie only manages settings; it does not replace Claude Code or Codex itself.** First follow the [Claude Code](/en/tools/claude-code) or [Codex CLI](/en/tools/codex-cli) guide, completing only the installation step, then return here. If they are already installed, continue; you do not need to edit their configuration files manually.
 
 Magpie runs a local gateway (`127.0.0.1:3425`) on your computer. Claude Code and Codex requests pass through it to the service you choose.
 
 ## 1. Install Magpie
 
-Open the [Magpie website](https://usemagpie.ai) and download the installer for your system. macOS, Windows and Linux are supported. On Windows, just use the installer. On macOS and Linux, you can also install from the terminal:
+Open the [Magpie website](https://usemagpie.ai) and download the installer for your system. macOS, Windows and Linux are supported. On macOS and Linux, you can also install from the terminal:
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -17,65 +17,68 @@ curl -fsSL https://usemagpie.ai/install.sh | sh
 
 After installation, Magpie stays in the menu bar or system tray. Closing the window does not quit it. If you fully quit Magpie, the gateway stops too, and Claude Code and Codex can no longer connect.
 
+## 2. Prepare a key and models
 
-## 2. Add a custom provider
-
-First [create a key](/en/guide/api-key). Open Magpie, go to the **Providers** (供应商) page and click **+ Custom provider** (＋ 自定义供应商). Fill in the table below:
-
-![The + Custom provider (＋ 自定义供应商) button on the Providers page](/images/magpie/add-custom-provider.png)
-
-| Field | What to enter |
-| --- | --- |
-| Name | NexusAPI |
-| Base URL | See the next table: fill in the protocol for each agent you use |
-| Models | The model IDs you need, separated by commas |
-| Key | Your complete NexusAPI key |
-
-![The Custom provider dialog: name, the row of protocol tabs above Base URL, key, and the models field with Fetch models](/images/magpie/custom-provider-dialog.png)
-
-A row of protocol tabs sits above Base URL, and each tab takes its own address:
-
-| Protocol tab | When to fill it | Base URL |
-| --- | --- | --- |
-| Anthropic Compatible (Anthropic 兼容) | You use Claude Code | `https://nexusapi.link` |
-| OpenAI Responses | You use Codex | `https://nexusapi.link/v1` |
-| OpenAI Compatible (OpenAI 兼容) | Not needed for this page | `https://nexusapi.link/v1` |
-
-If you use both agents, fill in both tabs. Stop at `/v1` or the root address; do not add `/chat/completions`, `/v1/responses` or `/v1/messages`.
-
-**With Claude models, the Anthropic Compatible address is required.** Without it, Claude Code requests are converted to OpenAI format, so the cache rarely hits, costs run higher and errors are more likely.
-
-You can also click **Get models** (获取模型) and tick models from the list. When everything is filled in, click **Detect protocol** (检测协议) to test the selected models one by one, then save.
-
-The key is stored in `~/.config/magpie/providers.json` (Windows: `%USERPROFILE%\.config\magpie\providers.json`), readable only by your current user account. Do not send this file to others or commit it to a code repository.
-
-## 3. Choose models for each agent
-
-In [Model Square](https://nexusapi.link/pricing), select your key's group and copy a model name for each agent:
+First [create a key](/en/guide/api-key). Then select that key's group in [Model Square](https://nexusapi.link/pricing) and copy a model name for each agent you use:
 
 | Agent | Model to choose |
 | --- | --- |
 | Claude Code | A Claude model in your group |
 | Codex | A GPT model recommended for Responses in [model protocols](/en/developer/model-protocols); not every GPT group supports Codex |
 
-Choose a Claude model for Claude Code. Choosing GPT or another model requires Magpie to convert between protocols, which can cause errors. If you get errors, switch back to a Claude model first, then send support a screenshot of the error.
+If you choose GPT or another non-Claude model for Claude Code, Magpie has to convert between protocols, which can cause errors. If you get errors, switch back to a Claude model first, then send support a screenshot of the error.
+
+## 3. Add a custom provider
+
+Open Magpie, go to the **Providers** (供应商) page and click **+ Custom provider** (＋ 自定义供应商):
+
+![The + Custom provider button on the Providers page](/images/magpie/add-custom-provider.png)
+
+In the dialog that opens, fill in the fields below and leave everything else at the default:
+
+![The Custom provider dialog: name, the protocol tabs on the Base URL row with the address box below, API key, and the models field with the Get models button](/images/magpie/custom-provider-dialog.png)
+
+| Field | What to enter |
+| --- | --- |
+| **Name** (名称) | NexusAPI |
+| Base URL | See the protocol table below |
+| **API key** (API 密钥) | Your complete NexusAPI key |
+| **Models** (模型) | The model names copied in step 2, separated by commas; you can also click **Get models** (获取模型) and tick models from the list |
+
+The Base URL row has a row of protocol tabs with a single address box below them. Click the tab you need first, then enter its URL in the address box; to fill in another one, switch to that tab and enter it there:
+
+| Protocol tab | When to fill it | URL |
+| --- | --- | --- |
+| **Anthropic Compatible** (Anthropic 兼容) | You use Claude Code | `https://nexusapi.link` |
+| OpenAI Responses | You use Codex | `https://nexusapi.link/v1` |
+| **OpenAI Compatible** (OpenAI 兼容) | Not needed for this page | `https://nexusapi.link/v1` |
+
+If you use both agents, fill in both tabs. Each URL ends at `/v1` or is the root address; do not add `/chat/completions`, `/v1/responses` or `/v1/messages`.
+
+**With Claude models, the Anthropic Compatible URL is required.** Without it, Claude Code requests are converted to OpenAI format, so the cache rarely hits, costs run higher and errors are more likely.
+
+When everything is filled in, click **Check selected models one by one** (逐个检测已选模型); once they pass, click **Add** (添加).
+
+The key is stored in `~/.config/magpie/providers.json` (Windows: `%USERPROFILE%\.config\magpie\providers.json`), readable only by your current user account. Do not send this file to others or commit it to a code repository.
+
+## 4. Connect an agent and choose a model
 
 Switch to the **Agent** page and connect the agent you want to use:
 
-- On first use, the page shows a quick start. Under **Connect an agent** (接入一个 agent), click the **Claude Code** or **Codex** card. Only agents installed on this computer are listed.
-- If there is no quick start, turn on the switch on the right of that agent's row in the agent list.
+- On first use, the page shows a **Quick start** (快速上手) section. Under **Connect an agent** (接入一个 agent), click the **Claude Code** or **Codex** card. Only agents installed on this computer are listed.
+- If there is no **Quick start** (快速上手) section, turn on the switch on the right of that agent's row in the agent list.
 
 ![The Claude Code and Codex cards under Connect an agent on the Agent page](/images/magpie/agent-quickstart-connect.png)
 
 ![The agent list on the Agent page, with a connect switch on the right of each row](/images/magpie/agent-connect-list.png)
 
-Once connected, open the model dropdown on that row and choose the matching model under **NexusAPI**. The search box at the top filters by name, and you can also type the model ID you copied. Do not choose a routing group starting with `auto/`: Magpie creates one automatically when another provider in Magpie offers a model with the same name, and requests may then go to that other provider. Magpie then writes the model into that agent's own configuration file, changing only the required entries and keeping existing comments and other settings.
+Once connected, open the model dropdown on that row and choose the model you copied in step 2 under **NexusAPI**. The search box at the top filters by name, and you can also type the model ID directly. Do not choose a routing group starting with `auto/`: Magpie creates one automatically when another provider in Magpie offers a model with the same name, and requests may then go to that other provider. After you choose a model, Magpie writes it into that agent's own configuration file, changing only the required entries and keeping existing comments and other settings.
 
-Below the Codex row there is a reasoning effort slider. Leave it at the default; if you change it, choose only a level the model supports, or you will get a 400 error.
+Below the Codex row there is a **Reasoning effort** (推理强度) slider. Leave it at the default; if you change it, choose only a level the model supports, or you will get a 400 error.
 
 Sessions that are already open keep the old model. Start a new session. For Codex, also restart the Codex app and any open `codex` sessions.
 
-## 4. Start and test
+## 5. Start and test
 
 Run the matching tool in a terminal:
 
@@ -96,13 +99,13 @@ Send “Reply only: connection successful. Do not modify files.” Check for a c
 
 To confirm requests go through Magpie to NexusAPI: in Claude Code, type `/model`; the current model is marked “via magpie”. Magpie's **Routing** (路由) page lists which provider each request was sent to.
 
-## 5. Common problems
+## 6. Common problems
 
 - **Model not available to select:** type the copied model name on the **Agent** page. If calls fail, check whether the URL has extra path segments (it should end at `/v1` or be the root address) and whether this key's group includes the model.
 - **Still using the old service:** that row does not have a NexusAPI model selected, or you did not start a new session after switching.
 - **Cannot connect to the gateway, or a 502 error with no matching request on Magpie's Routing page:** Magpie is not running, or proxy software (such as Clash or Surge with system proxy or TUN mode on) is redirecting requests sent to `127.0.0.1:3425`. Add a direct rule for `127.0.0.0/8` in the proxy software and put it before other rules; adding it only to the bypass list may not be enough.
-- **Port already in use:** in Magpie, go to **Settings** → **Network and sharing** → **Gateway address** and choose another port; connected Claude Code and Codex are updated automatically. On Windows, the system may also have reserved the port for Hyper-V or WSL; changing the port fixes this too.
-- **502 error saying not an API reply:** a URL is wrong. Go back to step 2 and check both URLs.
+- **Port already in use:** in Magpie, go to **Settings** (设置) → **Network and sharing** (网络与共享) → **Gateway address** (网关地址) and choose another port; connected Claude Code and Codex are updated automatically. On Windows, the system may also have reserved the port for Hyper-V or WSL; changing the port fixes this too.
+- **502 error saying not an API reply:** a URL is wrong. Go back to step 3 and check the tabs you use: Anthropic Compatible takes only the root address, and OpenAI Responses ends at `/v1`.
 - **401 error:** the key is incomplete, contains spaces or is disabled. Edit the provider and paste the complete key again.
 - **Main conversation works, but title generation or subagents fail:** Claude Code runs small tasks on the haiku tier. On the **Agent** page, in the Claude Code row, set the haiku tier to a model in your current group, or to the same model as the main one.
 
@@ -112,9 +115,9 @@ For other errors, check [Common API errors](/en/faq/common-errors) first. If tha
 
 ## Change model or switch back
 
-- **Change model:** on the **Agent** page, click the model in this row. Use the search box to filter by name or type a model ID directly, then start a new session. The new model must be available in your key's group; see [change model](/en/billing/models-pricing#change-model).
-- **Stop using Magpie for now:** choose **Default (not via magpie)** in this row to use the agent's own default.
-- **Disconnect entirely:** choose **Disconnect magpie (restore config)** in this row, and Magpie restores the configuration as it was before you connected; you can also turn off the switch on the right of the row. Then restart the tool and go back to the original service.
+- **Change model:** on the **Agent** page, click the model in this row. Use the search box to filter by name or type a model ID directly, then start a new session. The new model must first be added to the NexusAPI provider's model list and must be available in your key's group; see [change model](/en/billing/models-pricing#change-model).
+- **Stop using Magpie for now:** choose **Default (not via magpie)** (默认（不经 magpie）) in this row to use the agent's own default model.
+- **Disconnect entirely:** choose **Disconnect magpie (restore config)** (断开 magpie（还原配置）) in this row, and Magpie restores the configuration as it was before you connected; you can also turn off the switch on the right of the row. Then restart the tool and go back to the original service.
 - **Change key or group:** edit the NexusAPI provider, paste the new key and save, then reselect the model using the steps above.
 
 Need a different [model](/en/billing/models-pricing#change-model) or [group/key](/en/guide/api-key#change-key)? If settings do not apply, use the [symptom checklist](/en/faq/self-check#setup-not-applied).

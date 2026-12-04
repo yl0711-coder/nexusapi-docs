@@ -3,7 +3,7 @@ title: "Questions fréquentes"
 description: "Trouvez rapidement les explications NexusAPI pour l'intégration, les modèles, la facturation et les erreurs."
 ---
 
-Trouvez votre question et suivez la réponse. En cas de doute, envoyez une capture de l’erreur au support en masquant la clé complète.
+Trouvez votre question et suivez la réponse. En cas de doute, envoyez une capture de l'erreur au support en masquant la clé complète.
 
 ## Intégration et configuration
 
@@ -11,16 +11,16 @@ Trouvez votre question et suivez la réponse. En cas de doute, envoyez une captu
   Ouvrez le [démarrage rapide](/fr/guide/quick-start), puis suivez la première étape.
 
 - **Quelle URL de base utiliser ?**<br />
-  Copiez l’adresse du [guide de votre application](/fr/tools). N’ajoutez pas `/v1` vous-même.
+  Copiez l'adresse du [guide de votre application](/fr/tools). N'ajoutez pas `/v1` vous-même.
 
 - **Pourquoi une erreur 404 ?**<br />
-  Recopiez l’adresse du [guide de votre application](/fr/tools). Si l’erreur persiste, envoyez une capture au support.
+  Recopiez l'adresse du [guide de votre application](/fr/tools). Si l'erreur persiste, envoyez une capture au support.
 
 - **Pourquoi `status_code=500, not implemented` ?**<br />
-  Ne réessayez pas en boucle. Envoyez au support l’application, le modèle, le groupe et l’erreur pour vérifier leur compatibilité.
+  Ne réessayez pas en boucle. Envoyez au support l'application, le modèle, le groupe et l'erreur pour vérifier leur compatibilité.
 
 - **Pourquoi une nouvelle clé échoue-t-elle ?**<br />
-  Recopiez la clé complète depuis [Clés API](https://nexusapi.link/keys), collez-la puis redémarrez l’application. Ne recopiez pas le texte masqué.
+  Recopiez la clé complète depuis [Clés API](https://nexusapi.link/keys), collez-la puis redémarrez l'application. Ne recopiez pas le texte masqué.
 
 ## Modèles et coûts
 
@@ -31,13 +31,13 @@ Trouvez votre question et suivez la réponse. En cas de doute, envoyez une captu
   Retrouvez la requête dans les [journaux](https://nexusapi.link/usage-logs/common) et consultez son coût. Pour le coût en CNY, voyez les [exemples de réduction](/fr/billing/multipliers-and-discounts).
 
 - **Une requête en erreur peut-elle être facturée ?**<br />
-  L’erreur seule ne permet pas de conclure. Consultez le coût du journal correspondant et faites vérifier la capture en cas de doute.
+  L'erreur seule ne permet pas de conclure. Consultez le coût du journal correspondant et faites vérifier la capture en cas de doute.
 
 - **Un modèle Claude coûte beaucoup plus que prévu ?**<br />
   Vérifiez d'abord si l'application appelle Claude au format OpenAI : le cache est alors rarement utilisé. Pour Claude Code et CC Switch, il suffit de suivre les guides ; Magpie doit avoir l'adresse compatible Anthropic ; CodeBuddy et WorkBuddy ne prennent en charge que le format OpenAI, donc pour Claude passez plutôt par [Claude Code](/fr/tools/claude-code).
 
 - **Pourquoi le solde est-il suffisant mais la clé refuse-t-elle ?**<br />
-  Vérifiez le solde, la limite et l’expiration de la clé. Contactez le support avant de recharger à nouveau si nécessaire.
+  Vérifiez le solde, la limite et l'expiration de la clé. Contactez le support avant de recharger à nouveau si nécessaire.
 
 ## Erreurs d'API et d'outils
 
@@ -47,16 +47,16 @@ Trouvez votre question et suivez la réponse. En cas de doute, envoyez une captu
 - **Erreur 400 indiquant qu'un paramètre n'est pas pris en charge ou a une valeur incorrecte ?**<br />
   Cherchez le mot-clé de l'erreur dans le [tableau des erreurs de paramètres](/fr/faq/common-errors#param-errors) et appliquez la correction. Avec une application prête à l'emploi, mettez-la d'abord à jour vers la dernière version, puis ouvrez une nouvelle session.
 
-- **Une longue conversation ne fonctionne plus ?**<br />
+- **Une longue session ne fonctionne plus ?**<br />
   Sauvegardez les informations importantes, ouvrez une nouvelle conversation et testez un seul message court. Ce test peut consommer des crédits.
 
 - **Une requête en erreur semble avoir réussi ensuite ?**<br />
-  Vérifiez la réponse complète dans l’application, puis les journaux et les coûts. Demandez au support en cas de doute.
+  Vérifiez la réponse complète dans l'application, puis les journaux et les coûts. Demandez au support en cas de doute.
 
 ## À envoyer au support
 
-- Nom de l’application.
+- Nom de l'application.
 - Heure, modèle et groupe.
-- Texte ou capture de l’erreur ; Request ID si disponible.
+- Texte ou capture de l'erreur ; Request ID si disponible.
 
-**Laissez les informations inconnues vides. Inutile de diagnostiquer la cause. N’envoyez jamais de mot de passe, de code de vérification ni de clé complète.**
+**Laissez les informations inconnues vides. Inutile de diagnostiquer la cause. N'envoyez jamais de mot de passe, de code de vérification ni de clé complète.**

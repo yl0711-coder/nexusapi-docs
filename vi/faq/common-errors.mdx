@@ -21,23 +21,25 @@ Khi cần hỗ trợ, gửi ví dụ đã che thông tin, tên mô hình và Req
 
 </Accordion>
 
-## 400 Bad Request / tham số không tương thích
+<span id="bad-request"></span>
 
-Lưu nội dung quan trọng rồi thử một tin nhắn ngắn trong hội thoại mới. Vẫn lỗi thì gửi ứng dụng, mô hình và ảnh cho hỗ trợ.
+## 400 Bad Request / tham số không tương thích
 
 Nếu nội dung lỗi nêu tên tham số cụ thể, hãy sửa theo [bảng đối chiếu lỗi tham số](#param-errors) bên dưới.
 
-Khi dùng mô hình Claude mà nội dung lỗi nhắc đến `temperature` hoặc `adaptive thinking` và bạn dùng phần mềm có sẵn: nhiều khả năng phần mềm đang gọi Claude bằng định dạng OpenAI. Hãy chuyển sang kết nối Claude gốc, cấu hình theo [hướng dẫn Claude Code](/vi/tools/claude-code); nếu dùng Magpie, điền thêm địa chỉ tương thích Anthropic, xem [hướng dẫn Magpie](/vi/tools/magpie), rồi mở phiên mới để thử.
+Khi dùng mô hình Claude mà nội dung lỗi nhắc đến `temperature` hoặc `adaptive thinking` và bạn dùng phần mềm có sẵn: nhiều khả năng phần mềm đang gọi Claude bằng định dạng OpenAI. Hãy chuyển sang kết nối Claude gốc, cấu hình theo [hướng dẫn Claude Code](/vi/tools/claude-code); nếu dùng Magpie, điền thêm địa chỉ ở tab Tương thích Anthropic (Anthropic 兼容), xem [hướng dẫn Magpie](/vi/tools/magpie), rồi mở hội thoại mới để thử.
+
+Nếu không thuộc các trường hợp trên, hãy lưu nội dung quan trọng rồi thử một tin nhắn ngắn trong hội thoại mới. Vẫn lỗi thì gửi tên phần mềm, mô hình và ảnh chụp màn hình cho hỗ trợ.
 
 <Accordion title="Chi tiết kỹ thuật (có thể bỏ qua)">
 
-400 thường nghĩa là định dạng yêu cầu, tham số hoặc trạng thái phiên không đúng với endpoint hiện tại.
+400 thường nghĩa là định dạng yêu cầu, tham số hoặc trạng thái hội thoại không đúng với endpoint hiện tại.
 
 1. Sao chép chính xác ID mô hình từ Quảng trường mô hình.
 2. Xác nhận endpoint, mô hình và ứng dụng khách khớp trong [tổng quan tích hợp](/vi/guide/integration-overview).
-3. Kiểm tra mô hình có hỗ trợ tham số ảnh, tool call, reasoning hoặc tiếp tục phiên hay không.
+3. Kiểm tra mô hình có hỗ trợ tham số ảnh, tool call, reasoning hoặc tiếp tục hội thoại hay không.
 4. Cập nhật ứng dụng khách hoặc SDK cũ.
-5. Tạo phiên mới và gửi một yêu cầu văn bản ngắn.
+5. Tạo hội thoại mới và gửi một yêu cầu văn bản ngắn.
 
 Sau khi điều chỉnh cấu hình, hãy thực hiện một kiểm tra ngắn thay vì lặp lại nhiều yêu cầu giống nhau.
 
@@ -47,7 +49,7 @@ Sau khi điều chỉnh cấu hình, hãy thực hiện một kiểm tra ngắn 
 
 ## Bảng đối chiếu lỗi tham số
 
-**Nếu dùng phần mềm có sẵn như Claude Code, Codex, hãy nâng cấp lên bản mới nhất trước, rồi tạo phiên mới để thử.** Các cách sửa tham số trong bảng dưới chủ yếu dành cho người tự viết chương trình, kết nối qua gateway của công ty hoặc công cụ chuyển đổi. Tìm từ khóa ở cột trái trong nội dung lỗi, rồi sửa theo cột phải.
+**Nếu dùng phần mềm có sẵn như Claude Code, Codex, hãy nâng cấp lên bản mới nhất trước, rồi tạo hội thoại mới để thử. Nếu dùng mô hình Claude và lỗi nhắc đến `temperature` hoặc `adaptive thinking`, trước hết hãy kiểm tra theo [hướng dẫn ở trên](#bad-request) xem có đang dùng định dạng OpenAI không.** Các cách sửa tham số trong bảng dưới chủ yếu dành cho người tự viết chương trình, kết nối qua gateway của công ty hoặc công cụ chuyển đổi. Tìm từ khóa ở cột trái trong nội dung lỗi, rồi sửa theo cột phải.
 
 ### Mô hình Claude
 
@@ -57,9 +59,9 @@ Sau khi điều chỉnh cấu hình, hãy thực hiện một kiểm tra ngắn 
 | `temperature` is deprecated, non-default temperature | Với mô hình Claude mới, xóa `temperature`, `top_p`, `top_k`, không đổi sang giá trị khác |
 | `maximum allowed number of output tokens` | `max_tokens` vượt giới hạn đầu ra của mô hình, hãy giảm xuống. Nội dung suy nghĩ cũng tính vào `max_tokens` |
 | `text content blocks must be non-empty` | Lịch sử có khối văn bản rỗng. Trước khi gửi, xóa các khối `text` rỗng, tin nhắn rỗng hoàn toàn thì bỏ đi; giữ nguyên các khối suy nghĩ |
-| `The final block in an assistant message cannot be thinking` | Câu trả lời trước bị ngắt, lịch sử dừng ở nội dung suy nghĩ. Tạo phiên mới; nếu dùng công cụ chuyển đổi, nâng cấp lên bản mới nhất |
+| `The final block in an assistant message cannot be thinking` | Câu trả lời trước bị ngắt, lịch sử dừng ở nội dung suy nghĩ. Tạo hội thoại mới; nếu dùng công cụ chuyển đổi, nâng cấp lên bản mới nhất |
 | `property keys must match`, `does not support oneOf, allOf, or anyOf at the top level` | Định nghĩa công cụ không hợp lệ. Tên tham số chỉ dùng chữ cái tiếng Anh, chữ số và `_` `.` `-`, dài 1–64 ký tự; cấp trên cùng viết thành `{"type":"object","properties":{...}}`. Nếu xuất hiện trong Codex, kiểm tra các công cụ MCP mới thêm gần đây |
-| `Context window is full`, đầu vào vượt giới hạn | Phiên quá dài. Trong Claude Code có thể dùng `/compact` hoặc tạo phiên mới; tắt các công cụ MCP tạm chưa dùng, rút ngắn kết quả công cụ, nén ảnh |
+| `Context window is full`, đầu vào vượt giới hạn | Hội thoại quá dài. Trong Claude Code có thể dùng `/compact` hoặc tạo hội thoại mới; tắt các công cụ MCP tạm chưa dùng, rút ngắn kết quả công cụ, nén ảnh |
 | `413`, kích thước hoặc số lượng ảnh vượt giới hạn | Nén ảnh, giảm số ảnh mỗi lần gửi, hoặc chia thành nhiều lần; thử lại không giải quyết được |
 
 ### Mô hình GPT
@@ -177,7 +179,9 @@ Số yêu cầu đang hoạt động của tài khoản đã đạt giới hạn
 
 ### `Invalid signature in thinking block`
 
-Nội dung reasoning đã lưu trong phiên hiện tại không còn xác thực được; điều này hay xảy ra khi tiếp tục phiên dài, trạng thái ứng dụng khách thay đổi hoặc khả năng tương thích thay đổi. Hãy tạo phiên mới, cập nhật ứng dụng khách và tránh tiếp tục cùng một phiên trên nhiều thiết bị.
+Nội dung suy nghĩ đã lưu trong hội thoại hiện tại không còn xác thực được; điều này hay xảy ra khi tiếp tục hội thoại dài, trạng thái ứng dụng khách thay đổi hoặc khả năng tương thích thay đổi.
+
+Hãy tạo hội thoại mới, cập nhật ứng dụng khách và tránh tiếp tục cùng một hội thoại trên nhiều thiết bị; hội thoại cũ thường không khôi phục được dù thử lại nhiều lần.
 
 Nếu tự viết chương trình: mỗi hội thoại luôn gửi cùng một `metadata.user_id` (hội thoại mới thì dùng giá trị mới, đừng đổi ở mỗi yêu cầu), nội dung suy nghĩ và chữ ký trong lịch sử thì gửi lại nguyên văn, không chỉnh sửa hay ghép nối.
 
@@ -185,15 +189,15 @@ Nếu tự viết chương trình: mỗi hội thoại luôn gửi cùng một `
 
 Ví dụ `previous_response_id is only supported on Responses WebSocket v2`, `previous_response_id requires an OpenAI API-key account`. Phần mềm hoặc công cụ chuyển đổi ở giữa đang nối tiếp hội thoại theo cách "mã lượt trước + nội dung mới của lượt này", dịch vụ hiện tại không hỗ trợ kiểu nối tiếp này.
 
-Hãy tạo phiên mới, tắt tính năng tiếp tục phiên hoặc tái sử dụng phản hồi thử nghiệm, hoặc cập nhật ứng dụng khách. Nếu tự viết chương trình hoặc gateway: tiếp tục dùng `/v1/responses` nhưng không truyền `previous_response_id`, mỗi lượt gửi toàn bộ lịch sử `input`, gồm cả lệnh gọi công cụ và kết quả. **Đừng chỉ xóa mã mà không bổ sung lịch sử**, nếu không mô hình sẽ mất ngữ cảnh.
+Hãy tạo hội thoại mới, tắt tính năng tiếp tục hội thoại hoặc tái sử dụng phản hồi thử nghiệm, hoặc cập nhật ứng dụng khách. Nếu tự viết chương trình hoặc gateway: tiếp tục dùng `/v1/responses` nhưng không truyền `previous_response_id`, mỗi lượt gửi toàn bộ lịch sử `input`, gồm cả lệnh gọi công cụ và kết quả. **Đừng chỉ xóa mã mà không bổ sung lịch sử**, nếu không mô hình sẽ mất ngữ cảnh.
 
 ### `encrypted content ... could not be verified`
 
-Nội dung suy luận đã mã hóa lưu trước đó không còn xác thực được, phiên cũ thường không thể tiếp tục. Giữ lại phiên cũ; nếu phần mềm hỗ trợ rẽ nhánh, hãy mở nhánh mới từ vị trí trước lần lỗi đầu tiên; vẫn lỗi thì tạo phiên mới, mang mục tiêu và tiến độ sang để làm tiếp. Đừng tự xóa nội dung đã mã hóa, tắt suy nghĩ hoặc sửa dữ liệu phiên.
+Nội dung suy luận đã mã hóa lưu trước đó không còn xác thực được, hội thoại cũ thường không thể tiếp tục. Giữ lại hội thoại cũ; nếu phần mềm hỗ trợ rẽ nhánh, hãy mở nhánh mới từ vị trí trước lần lỗi đầu tiên; vẫn lỗi thì tạo hội thoại mới, mang mục tiêu và tiến độ sang để làm tiếp. Đừng tự xóa nội dung đã mã hóa, tắt suy nghĩ hoặc sửa dữ liệu hội thoại.
 
 ### `Content block not found`
 
-Ứng dụng khách không nhận được mảnh nội dung hoàn chỉnh cần thiết, thường trong hội thoại dài, tool call hoặc stream bị ngắt. Hãy tạo phiên mới, rút ngắn đầu vào và thử một yêu cầu đơn giản trước. Nếu vẫn xảy ra, hãy tạm tắt tool call không cần thiết và gửi hỗ trợ Request ID, thời điểm, mô hình cùng lỗi gốc. Chúng tôi sẽ dùng các thông tin này để kiểm tra trạng thái dịch vụ.
+Ứng dụng khách không nhận được mảnh nội dung hoàn chỉnh cần thiết, thường trong hội thoại dài, tool call hoặc stream bị ngắt. Hãy tạo hội thoại mới, rút ngắn đầu vào và thử một yêu cầu đơn giản trước. Nếu vẫn xảy ra, hãy tạm tắt tool call không cần thiết và gửi hỗ trợ Request ID, thời điểm, mô hình cùng lỗi gốc. Chúng tôi sẽ dùng các thông tin này để kiểm tra trạng thái dịch vụ.
 
 ## Có số dư nhưng khóa báo không đủ hạn mức
 

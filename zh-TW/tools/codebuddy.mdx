@@ -16,37 +16,43 @@ description: "在 CodeBuddy IDE 或命令列新增自訂模型，填完整介面
 只裝自己要用的一種：
 
 - **IDE：** 開啟 [CodeBuddy 官網](https://www.codebuddy.cn)下載安裝檔，依提示安裝後啟動。
-- **命令列**（官方文件裡也叫 WorkBuddy Code CLI）：需要 Node.js 18.20 或更高版本，沒有的先到 [Node.js 官網](https://nodejs.org)下載 LTS 版安裝。在終端機（Windows 用 PowerShell）執行下面的指令，裝完重開終端機，看到版本號再繼續。
+- **命令列：** 需要 Node.js 18.20 或更高版本，沒有的先到 [Node.js 官網](https://nodejs.org)下載 LTS 版安裝。在終端機（Windows 用 PowerShell）執行：
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
+```
+
+裝完關掉終端機再重新開啟，執行下面的指令，看到版本號再繼續：
+
+```bash
 codebuddy --version
 ```
 
 啟動時如果提示登入，依提示用 CodeBuddy 帳號完成，不要在這裡填 NexusAPI Key。
 
-
 ## 3. IDE：新增自訂模型
 
-在對話面板下方點模型選擇框（框裡顯示 **Auto** 或目前模型名稱），點 **添加自定义模型**。在彈出的「添加模型」視窗裡，供應商選 **Custom**（列表最下方的 **Other** 分組），依下表填寫：
+在對話面板下方點模型選擇框（框裡顯示 **Auto** 或目前模型名稱），點 **添加自定义模型**。在彈出的「添加模型」視窗裡，供應商選 **Custom**（列表最下方的 **Other** 分組）。
 
 ![對話面板底部的模型選擇框，以及展開後的「添加自定义模型」入口](/images/codebuddy/add-custom-model-entry.png)
 
 ![「添加模型」視窗，供應商選 Other 分組下的 Custom](/images/codebuddy/add-custom-model-custom-selected.png)
 
+依下表填寫：
+
 | 欄位 | 填什麼 |
 | --- | --- |
-| Endpoint | `https://nexusapi.link/v1/chat/completions` |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
 | API Key | 自己的完整 NexusAPI Key |
 | 模型名稱 | 第 1 步複製的模型名稱 |
 
-**Endpoint 要填完整位址**，帶 `/v1/chat/completions`；只填到 `/v1` 會呼叫失敗。進階設定裡的工具呼叫、圖片輸入依模型能力勾選，不確定就先只勾工具呼叫。點儲存，再在模型選擇框的 **Custom models** 分組裡選取剛新增的模型。
+**Base URL 要填完整位址**，帶 `/v1/chat/completions`。在 **高级设置** 裡，工具呼叫、圖片輸入依模型能力勾選，不確定就先只勾工具呼叫。點儲存，再在模型選擇框的 **自定义模型** 分組裡選取剛新增的模型。
 
 IDE 也會讀取第 4 步的 `models.json`。介面裡找不到上面的按鈕時，直接按第 4 步編輯設定檔，效果相同。
 
 ## 4. 命令列：編輯 models.json
 
-使用者設定檔是 `~/.codebuddy/models.json`（Windows 為 `%USERPROFILE%\.codebuddy\models.json`）。沒有就新建；已有先備份，再把下面這一筆加進原來的 `models` 陣列，不要覆蓋已有項目。
+使用者設定檔是 `~/.codebuddy/models.json`（Windows 為 `%USERPROFILE%\.codebuddy\models.json`）。沒有就新建；已有先備份，再把下面這一筆加進原來的 `models` 陣列；原檔案有 `availableModels` 的，把模型名稱也加進去。不要覆蓋已有項目。
 
 用 IDE 的話，可以省掉找目錄這一步：上一步的模型選擇框裡點 **打开配置文件**，會直接用系統預設編輯器開啟這個檔案。
 
@@ -87,14 +93,14 @@ nano ~/.codebuddy/models.json
 }
 ```
 
-- `url` 必須是完整介面位址，以 `/chat/completions` 結尾；只寫到 `/v1` 會呼叫失敗。
+- `url` 寫完整介面位址，以 `/chat/completions` 結尾。
 - `availableModels` 寫了就只顯示列出的模型；刪掉這一項則顯示全部模型。
 - `maxInputTokens`、`maxOutputTokens` 維持範例值即可；不要填得比模型上限更大。
 - 檔案含完整 Key，不要提交到程式碼儲存庫。macOS / Linux 可執行 `chmod 600 ~/.codebuddy/models.json`，只讓自己可讀。
 
 儲存後 CodeBuddy 會自動重新載入，不用重啟。
 
-**GPT 模型推薦 Responses 時（僅命令列）：** 在這一條裡加 `"api": "openai-responses"`，並把 `url` 改成 `https://nexusapi.link/v1`，其他寫法不變：
+**要用推薦 Responses 的 GPT 模型（僅命令列）：** 另加一筆，不要改上面那筆。這一筆要寫 `"api": "openai-responses"`，`url` 只寫到 `/v1`：
 
 ```json
 {
@@ -116,7 +122,7 @@ nano ~/.codebuddy/models.json
 }
 ```
 
-兩種模型都要用時，把兩條都放進同一個 `models` 陣列，`availableModels` 裡也都寫上。
+兩種模型都要用時，把兩筆都放進同一個 `models` 陣列，兩個模型名稱也都寫進 `availableModels`。
 
 ## 5. 啟動並驗證
 
@@ -127,12 +133,12 @@ nano ~/.codebuddy/models.json
 
 ## 6. 常見卡點
 
-- **提示找不到介面：** 一般條目的位址沒寫完整，補上 `/v1/chat/completions`；加了 `"api": "openai-responses"` 的條目只寫到 `/v1`。
+- **提示找不到介面：** 沒寫 `api` 的項目，位址要寫完整，補上 `/v1/chat/completions`；寫了 `"api": "openai-responses"` 的項目只寫到 `/v1`。
 - **命令列看不到模型：** `availableModels` 裡沒有這個 `id`，或檔案沒放在使用者目錄。專案裡的 `.codebuddy/models.json` 優先順序更高，會覆蓋使用者設定。
 - **提示 401：** Key 不完整、帶空格或已停用，重新複製完整 Key。
 - **提示模型不存在：** 這把 Key 的分組沒有該模型，依目前分組重新複製模型名稱。
 - **工具呼叫報錯：** 這個模型可能不支援工具呼叫，換一個支援工具呼叫的模型。
-- **`npm install` 很慢或失敗：** 先執行 `npm config set registry https://registry.npmmirror.com` 換國內鏡像，再重新安裝。
+- **`npm install` 很慢或失敗：** 先執行 `npm config set registry https://registry.npmmirror.com` 換用 npmmirror 鏡像，再重新安裝。
 - **提示找不到 `codebuddy` 指令：** 裝完沒重開終端機；重開後仍不行，確認 `node -v` 能顯示版本號，再重新執行安裝指令。
 
 其他錯誤先看[錯誤處理](/zh-TW/faq/common-errors)；仍無法解決，把模型設定截圖傳給客服，遮住 Key。官方文件：[安裝指南](https://www.codebuddy.cn/docs/cli/installation) · [models.json 設定](https://www.codebuddy.cn/docs/cli/models)。按鈕名稱可能隨版本變更。

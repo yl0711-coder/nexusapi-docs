@@ -16,37 +16,43 @@ First [create a key](/en/guide/api-key). Then, for your key's group, copy a mode
 Install only the one you need:
 
 - **IDE:** download the installer from the [CodeBuddy website](https://www.codebuddy.cn), install it as prompted and launch it.
-- **CLI** (also called WorkBuddy Code CLI in the official docs): requires Node.js 18.20 or later; if you do not have it, download and install the LTS version from the [Node.js website](https://nodejs.org). Run the commands below in a terminal (PowerShell on Windows), reopen the terminal after installation, and continue once you see a version number.
+- **CLI:** requires Node.js 18.20 or later; if you do not have it, download and install the LTS version from the [Node.js website](https://nodejs.org). In a terminal (PowerShell on Windows), run:
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
+```
+
+After installation, close the terminal and open it again, then run the command below. Continue once you see a version number:
+
+```bash
 codebuddy --version
 ```
 
 If you are asked to sign in at startup, follow the prompts with your CodeBuddy account. Do not enter your NexusAPI key there.
 
-
 ## 3. IDE: add a custom model
 
-Click the model selector below the chat panel (it shows `Auto` or the current model name), then click **Add custom model** (添加自定义模型). In the Add model dialog, choose **Custom** as the provider (under the **Other** group at the bottom of the list) and fill in the table below:
+Click the model selector below the chat panel (it shows **Auto** or the current model name), then click **Add custom model** (添加自定义模型). In the **Add model** (添加模型) dialog, choose **Custom** as the provider (under the **Other** group at the bottom of the list).
 
 ![The model selector at the bottom of the chat panel, with the Add custom model entry expanded](/images/codebuddy/add-custom-model-entry.png)
 
 ![The Add model dialog, choosing Custom under the Other group](/images/codebuddy/add-custom-model-custom-selected.png)
 
+Fill in the table below:
+
 | Field | What to enter |
 | --- | --- |
-| Endpoint | `https://nexusapi.link/v1/chat/completions` |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
 | API Key | Your complete NexusAPI key |
-| Model name | The model name copied in step 1 |
+| **Model name** (模型名称) | The model name copied in step 1 |
 
-**The endpoint must be the full URL**, including `/v1/chat/completions`. Entering only up to `/v1` makes calls fail. In advanced settings, check tool calling and image input according to the model's capabilities; if unsure, check only tool calling at first. Click Save, then select the new model under the **Custom models** group in the model selector.
+**Base URL must be the full endpoint URL**, including `/v1/chat/completions`. In **Advanced settings** (高级设置), check tool calling and image input according to the model's capabilities; if unsure, check only tool calling at first. Click **Save** (保存), then select the new model under the **Custom models** (自定义模型) group in the model selector.
 
 The IDE also reads the `models.json` from step 4. If you cannot find the buttons above, edit the configuration file as described in step 4; the result is the same.
 
 ## 4. CLI: edit models.json
 
-The user configuration file is `~/.codebuddy/models.json` (Windows: `%USERPROFILE%\.codebuddy\models.json`). Create it if it does not exist. If it exists, back it up first, then add the entry below to the existing `models` array without overwriting existing entries.
+The user configuration file is `~/.codebuddy/models.json` (Windows: `%USERPROFILE%\.codebuddy\models.json`). Create it if it does not exist. If it exists, back it up first, then add the entry below to the existing `models` array. If the file already has `availableModels`, add the model name there too. Do not overwrite existing entries.
 
 With the IDE you can skip hunting for the folder: click **Open config file** (打开配置文件) in the model selector from the previous step and the file opens in your default editor.
 
@@ -87,14 +93,14 @@ Replace `YOUR_MODEL_ID` with the model name copied in step 1 and `YOUR_API_KEY` 
 }
 ```
 
-- `url` must be the full endpoint URL ending in `/chat/completions`. Entering only up to `/v1` makes calls fail.
+- Use the full endpoint URL for `url`, ending in `/chat/completions`.
 - If `availableModels` is present, only the listed models are shown; delete it to show all models.
 - Keep the example values for `maxInputTokens` and `maxOutputTokens`. Do not set them higher than the model's limits.
 - The file contains your complete key; do not commit it to a code repository. On macOS / Linux, you can run `chmod 600 ~/.codebuddy/models.json` so only you can read it.
 
 After you save, CodeBuddy reloads it automatically; no restart is needed.
 
-**GPT models recommended for Responses (CLI only):** add `"api": "openai-responses"` to the entry and change `url` to `https://nexusapi.link/v1`; keep the rest the same:
+**To use a GPT model recommended for Responses (CLI only):** add a separate entry; do not change the entry above. This entry needs `"api": "openai-responses"`, and its `url` ends at `/v1`:
 
 ```json
 {
@@ -116,7 +122,7 @@ After you save, CodeBuddy reloads it automatically; no restart is needed.
 }
 ```
 
-To use both kinds of model, put both entries in the same `models` array and list both IDs in `availableModels`.
+To use both kinds of model, put both entries in the same `models` array and add both model names to `availableModels`.
 
 ## 5. Start and test
 
@@ -127,7 +133,7 @@ Send “Reply only: connection successful. Do not modify files.” Check for a c
 
 ## 6. Common problems
 
-- **Endpoint not found:** a regular entry's URL is incomplete; add `/v1/chat/completions`. An entry with `"api": "openai-responses"` ends at `/v1`.
+- **Endpoint not found:** an entry without `api` needs the full URL; add `/v1/chat/completions`. An entry with `"api": "openai-responses"` ends at `/v1`.
 - **CLI does not show the model:** this `id` is missing from `availableModels`, or the file is not in your user folder. A project's `.codebuddy/models.json` takes priority and overrides the user configuration.
 - **401 error:** the key is incomplete, contains spaces or is disabled. Copy the complete key again.
 - **Model does not exist:** this key's group does not include the model. Copy a model name again for your current group.
@@ -135,7 +141,7 @@ Send “Reply only: connection successful. Do not modify files.” Check for a c
 - **`npm install` is slow or fails:** run `npm config set registry https://registry.npmmirror.com` to use a mirror in mainland China, then install again.
 - **`codebuddy` command not found:** reopen the terminal after installing. If it still fails, check that `node -v` shows a version number, then run the install command again.
 
-For other errors, check [Common API errors](/en/faq/common-errors) first. If that does not solve it, send support a screenshot of the model settings with the key hidden. Official docs: [Installation guide](https://www.codebuddy.cn/docs/cli/installation) · [models.json configuration](https://www.codebuddy.cn/docs/cli/models). Button labels can vary by version.
+For other errors, check [Common API errors](/en/faq/common-errors) first. If that does not solve it, send support a screenshot of the model settings with the key hidden. Official docs: [Installation guide](https://www.codebuddy.cn/docs/cli/installation) · [models.json configuration](https://www.codebuddy.cn/docs/cli/models). Button labels may change between versions.
 
 <span id="switch-back"></span>
 

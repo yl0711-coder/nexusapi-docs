@@ -23,13 +23,15 @@ description: "NexusAPI：API 调用常见问题"
 
 </Accordion>
 
-## 400 Bad Request / 参数不兼容
+<span id="bad-request"></span>
 
-先保存重要内容，再新建对话做一次简短测试。仍报错，把软件名称、模型和截图发给客服。
+## 400 Bad Request / 参数不兼容
 
 错误原文里提到了具体参数名，按下方[参数错误对照](#param-errors)修改。
 
 用 Claude 模型时，错误原文提到 `temperature` 或 `adaptive thinking`，用的又是现成软件：多半是软件在用 OpenAI 格式调用 Claude。改用 Claude 原生接入，按[Claude Code 教程](/tools/claude-code)配置；用 Magpie 的，补填 Anthropic 兼容地址，见[Magpie 教程](/tools/magpie)，再开新会话测试。
+
+都不是，先保存重要内容，再新建对话做一次简短测试。仍报错，把软件名称、模型和截图发给客服。
 
 <Accordion title="详细原因（可跳过）">
 
@@ -51,7 +53,7 @@ description: "NexusAPI：API 调用常见问题"
 
 ## 参数错误对照
 
-**用 Claude Code、Codex 等现成软件的，先升级到最新版，再新建会话测试。** 下表的参数修改主要针对自己写程序、接公司网关或转换工具的用户。在错误原文里找到左列关键词，按右列修改。
+**用 Claude Code、Codex 等现成软件的，先升级到最新版，再新建会话测试；用 Claude 模型、报错提到 `temperature` 或 `adaptive thinking` 的，先按[上方说明](#bad-request)检查是否用了 OpenAI 格式。** 下表的参数修改主要针对自己写程序、接公司网关或转换工具的用户。在错误原文里找到左列关键词，按右列修改。
 
 ### Claude 模型
 

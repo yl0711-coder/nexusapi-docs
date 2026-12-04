@@ -21,13 +21,15 @@ description: "診斷 NexusAPI 常見的用戶端、協定、請求與計費錯�
 
 </Accordion>
 
-## 400 Bad Request／參數不相容
+<span id="bad-request"></span>
 
-先保存重要內容，再開新對話測試一次。仍失敗就傳軟體名稱、模型與截圖給客服。
+## 400 Bad Request／參數不相容
 
 錯誤原文提到了具體參數名稱時，依下方[參數錯誤對照](#param-errors)修改。
 
-使用 Claude 模型時，錯誤原文提到 `temperature` 或 `adaptive thinking`，用的又是現成軟體：多半是軟體在用 OpenAI 格式呼叫 Claude。改用 Claude 原生接入，依 [Claude Code 教學](/zh-TW/tools/claude-code)設定；使用 Magpie 的，補填 Anthropic 相容位址，見 [Magpie 教學](/zh-TW/tools/magpie)，再開新會話測試。
+使用 Claude 模型時，錯誤原文提到 `temperature` 或 `adaptive thinking`，用的又是現成軟體：多半是軟體在用 OpenAI 格式呼叫 Claude。改用 Claude 原生接入，依 [Claude Code 教學](/zh-TW/tools/claude-code)設定；使用 Magpie 的，在「Anthropic 兼容」標籤補填位址，見 [Magpie 教學](/zh-TW/tools/magpie)，再開新對話測試。
+
+都不是的話，先保存重要內容，再開新對話測試一次。仍失敗就傳軟體名稱、模型與截圖給客服。
 
 <Accordion title="詳細原因（可略過）">
 
@@ -47,7 +49,7 @@ description: "診斷 NexusAPI 常見的用戶端、協定、請求與計費錯�
 
 ## 參數錯誤對照
 
-**使用 Claude Code、Codex 等現成軟體的，先升級到最新版，再新建對話測試。** 下表的參數修改主要針對自己寫程式、串接公司閘道或轉換工具的使用者。在錯誤原文裡找到左欄關鍵字，依右欄修改。
+**使用 Claude Code、Codex 等現成軟體的，先升級到最新版，再新建對話測試；使用 Claude 模型、錯誤提到 `temperature` 或 `adaptive thinking` 的，先依[上方說明](#bad-request)檢查是否用了 OpenAI 格式。** 下表的參數修改主要針對自己寫程式、串接公司閘道或轉換工具的使用者。在錯誤原文裡找到左欄關鍵字，依右欄修改。
 
 ### Claude 模型
 

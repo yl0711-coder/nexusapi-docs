@@ -16,39 +16,45 @@ description: "CodeBuddyのIDEまたはコマンドラインでカスタムモデ
 使う方だけをインストールします：
 
 - **IDE：** [CodeBuddy公式サイト](https://www.codebuddy.cn)からインストーラーをダウンロードし、案内どおりにインストールして起動します。
-- **コマンドライン**（公式ドキュメントではWorkBuddy Code CLIとも呼ばれます）：Node.js 18.20以上が必要です。ない場合は[Node.js公式サイト](https://nodejs.org)からLTS版をダウンロードしてインストールします。ターミナル（WindowsはPowerShell）で下のコマンドを実行し、インストール後にターミナルを開き直して、バージョン番号が表示されたら次に進みます。
+- **コマンドライン：** Node.js 18.20以上が必要です。ない場合は[Node.js公式サイト](https://nodejs.org)からLTS版をダウンロードしてインストールします。ターミナル（WindowsはPowerShell）で次を実行します：
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
+```
+
+インストール後、ターミナルを閉じて開き直し、次のコマンドを実行します。バージョン番号が表示されたら次に進みます：
+
+```bash
 codebuddy --version
 ```
 
 起動時にログインを求められたら、案内に従ってCodeBuddyアカウントでログインします。ここにNexusAPIキーを入力しないでください。
 
-
 ## 3. IDE：カスタムモデルを追加
 
-チャットパネル下部のモデル選択欄（`Auto` または現在のモデル名が表示されています）をクリックし、**Add custom model** （添加自定义模型）を選びます。「モデルを追加」ウィンドウで、プロバイダーに **Custom**（一覧最下部の **Other** グループ）を選び、次の表どおりに入力します：
+チャットパネル下部のモデル選択欄（**Auto** または現在のモデル名が表示されています）をクリックして **カスタムモデルを追加**（添加自定义模型）を選びます。表示された「モデルを追加」（添加模型）ウィンドウで、プロバイダーに **Custom**（一覧最下部の **Other** グループ）を選びます。
 
-![チャットパネル下部のモデル選択欄と「Add custom model」の入口](/images/codebuddy/add-custom-model-entry.png)
+![チャットパネル下部のモデル選択欄と、開いた一覧にある「添加自定义模型」の入口](/images/codebuddy/add-custom-model-entry.png)
 
-![「モデルを追加」ウィンドウで Other グループの Custom を選ぶ](/images/codebuddy/add-custom-model-custom-selected.png)
+![「添加模型」ウィンドウで、プロバイダーに Other グループの Custom を選ぶ](/images/codebuddy/add-custom-model-custom-selected.png)
+
+次の表どおりに入力します：
 
 | 項目 | 入力内容 |
 | --- | --- |
-| Endpoint | `https://nexusapi.link/v1/chat/completions` |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
 | API Key | 自分の完全なNexusAPIキー |
-| モデル名 | 手順1でコピーしたモデル名 |
+| モデル名（模型名称） | 手順1でコピーしたモデル名 |
 
-**Endpoint には完全なURLを入力します。** `/v1/chat/completions` まで含めてください。`/v1` までだと呼び出しに失敗します。詳細設定のツール呼び出し・画像入力はモデルの能力に合わせてチェックし、不明ならまずツール呼び出しだけをチェックします。保存したら、モデル選択欄の **Custom models** グループで追加したモデルを選びます。
+**Base URLには完全なURLを入力します。** `/v1/chat/completions` まで含めてください。ツール呼び出し・画像入力は **詳細設定**（高级设置）でモデルの能力に合わせてチェックし、不明ならまずツール呼び出しだけをチェックします。入力後に **保存** をクリックしたら、モデル選択欄の **カスタムモデル**（自定义模型）グループで追加したモデルを選びます。
 
 IDEも手順4の `models.json` を読み込みます。上のボタンが見つからない場合は、手順4に従って設定ファイルを直接編集しても同じ結果になります。
 
 ## 4. コマンドライン：models.jsonを編集
 
-ユーザー設定ファイルは `~/.codebuddy/models.json`（Windowsは `%USERPROFILE%\.codebuddy\models.json`）です。なければ新規作成します。既にある場合は先にバックアップし、次の1件を既存の `models` 配列に追加します。既存の項目は上書きしないでください。
+ユーザー設定ファイルは `~/.codebuddy/models.json`（Windowsは `%USERPROFILE%\.codebuddy\models.json`）です。なければ新規作成します。既にある場合は先にバックアップし、次の1件を既存の `models` 配列に追加します。元のファイルに `availableModels` がある場合は、そこにもモデル名を追加します。既存の項目は上書きしないでください。
 
-IDEを使う場合はフォルダを探す必要はありません。前の手順のモデル選択欄で **Open config file**（打开配置文件）をクリックすると、既定のエディターでこのファイルが開きます。
+IDEを使う場合はフォルダを探す必要はありません。前の手順のモデル選択欄で **設定ファイルを開く**（打开配置文件）をクリックすると、既定のエディターでこのファイルが開きます。
 
 <Tabs>
 <Tab title="Windows PowerShell">
@@ -87,14 +93,14 @@ nano ~/.codebuddy/models.json
 }
 ```
 
-- `url` は完全なエンドポイントで、`/chat/completions` で終わる必要があります。`/v1` までだと呼び出しに失敗します。
+- `url` には `/chat/completions` で終わる完全なエンドポイントを書きます。
 - `availableModels` を書くと、記載したモデルだけが表示されます。この項目を削除すると全モデルが表示されます。
 - `maxInputTokens`、`maxOutputTokens` は例の値のままで構いません。モデルの上限より大きくしないでください。
 - ファイルにはキーの全文が含まれるため、コードリポジトリにコミットしないでください。macOS / Linuxでは `chmod 600 ~/.codebuddy/models.json` を実行すると自分だけが読み取れます。
 
 保存するとCodeBuddyが自動で再読み込みするため、再起動は不要です。
 
-**Responses推奨のGPTモデルを使う場合（コマンドラインのみ）：** このエントリーに `"api": "openai-responses"` を追加し、`url` を `https://nexusapi.link/v1` に変更します。そのほかは同じです。
+**Responses推奨のGPTモデルを使う場合（コマンドラインのみ）：** 上のエントリーは変更せず、別のエントリーを追加します。このエントリーには `"api": "openai-responses"` を書き、`url` は `/v1` までにします：
 
 ```json
 {
@@ -116,7 +122,7 @@ nano ~/.codebuddy/models.json
 }
 ```
 
-両方のモデルを使う場合は、2つのエントリーを同じ `models` 配列に入れ、`availableModels` にも両方を書きます。
+両方のモデルを使う場合は、2つのエントリーを同じ `models` 配列に入れ、両方のモデル名を `availableModels` にも書きます。
 
 ## 5. 起動して確認
 
@@ -127,7 +133,7 @@ nano ~/.codebuddy/models.json
 
 ## 6. よくあるつまずき
 
-- **エンドポイントが見つからないと表示される：** 通常のエントリーのアドレスが不完全です。`/v1/chat/completions` を補います。`"api": "openai-responses"` を追加したエントリーは `/v1` までです。
+- **エンドポイントが見つからないと表示される：** `api` を書いていないエントリーは、アドレスを完全に書く必要があります。`/v1/chat/completions` を補います。`"api": "openai-responses"` を書いたエントリーは `/v1` までです。
 - **コマンドラインでモデルが表示されない：** `availableModels` にこの `id` がないか、ファイルがユーザーディレクトリにありません。プロジェクト内の `.codebuddy/models.json` の方が優先度が高く、ユーザー設定を上書きします。
 - **401と表示される：** キーが不完全、空白を含む、または無効化されています。完全なキーをコピーし直します。
 - **モデルが存在しないと表示される：** このキーのグループにそのモデルがありません。現在のグループに合わせてモデル名をコピーし直します。

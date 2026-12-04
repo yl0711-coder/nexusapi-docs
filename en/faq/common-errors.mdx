@@ -21,13 +21,15 @@ When asking for help, provide a redacted request example, model name, and Reques
 
 </Accordion>
 
-## 400 Bad Request / incompatible parameters
+<span id="bad-request"></span>
 
-Save important content and try one short message in a new conversation. If it fails, send support the app, model and screenshot.
+## 400 Bad Request / incompatible parameters
 
 If the error text names a specific parameter, fix it using the [parameter error reference](#param-errors) below.
 
-With a Claude model, if the error text mentions `temperature` or `adaptive thinking` and you use a ready-made app, the app is most likely calling Claude in OpenAI format. Switch to native Claude access and configure it with the [Claude Code guide](/en/tools/claude-code). If you use Magpie, add the Anthropic-compatible URL as described in the [Magpie guide](/en/tools/magpie), then test in a new session.
+With a Claude model, if the error text mentions `temperature` or `adaptive thinking` and you use a ready-made app, the app is most likely calling Claude in OpenAI format. Connect to Claude in its native Anthropic format instead, following the [Claude Code guide](/en/tools/claude-code). If you use Magpie, add the Anthropic Compatible URL as described in the [Magpie guide](/en/tools/magpie), then test in a new session.
+
+If neither applies, save important content and try one short message in a new conversation. If it still fails, send support the app, model and screenshot.
 
 <Accordion title="Technical details (optional)">
 
@@ -49,7 +51,7 @@ After correcting the likely cause, send one minimal request to verify it.
 
 ## Parameter error reference
 
-**If you use a ready-made app such as Claude Code or Codex, update it to the latest version first, then test in a new session.** The parameter fixes below are mainly for people who write their own programs or connect through a company gateway or conversion tool. Find the keyword from the left column in the error text and apply the fix on the right.
+**If you use a ready-made app such as Claude Code or Codex, update it to the latest version first, then test in a new session. With a Claude model, if the error mentions `temperature` or `adaptive thinking`, first check whether the app uses OpenAI format, as described [above](#bad-request).** The parameter fixes below are mainly for people who write their own programs or connect through a company gateway or conversion tool. Find the keyword from the left column in the error text and apply the fix on the right.
 
 ### Claude models
 
@@ -60,7 +62,7 @@ After correcting the likely cause, send one minimal request to verify it.
 | `maximum allowed number of output tokens` | `max_tokens` exceeds the model's output limit; lower it. Thinking content also counts toward `max_tokens` |
 | `text content blocks must be non-empty` | The history contains an empty text block. Before sending, remove empty `text` blocks and drop messages that are entirely empty; keep thinking blocks unchanged |
 | `The final block in an assistant message cannot be thinking` | The previous reply was interrupted and the history ends on thinking content. Start a new session; if you use a conversion tool, update it to the latest version |
-| `property keys must match`, `does not support oneOf, allOf, or anyOf at the top level` | A tool definition is invalid. Parameter names may use only English letters, digits and `_` `.` `-`, 1–64 characters long; write the top level as `{"type":"object","properties":{...}}`. If this appears in Codex, check recently added MCP tools |
+| `property keys must match`, `does not support oneOf, allOf, or anyOf at the top level` | A tool definition is invalid. Parameter names may use only ASCII letters, digits and `_` `.` `-`, 1–64 characters long; write the top level as `{"type":"object","properties":{...}}`. If this appears in Codex, check recently added MCP tools |
 | `Context window is full`, input exceeds the limit | The session is too long. In Claude Code, use `/compact` or start a new session; turn off MCP tools you do not need right now, shorten tool results and compress images |
 | `413`, image size or count exceeds the limit | Compress images, send fewer images at once, or send them in several batches; retrying will not help |
 

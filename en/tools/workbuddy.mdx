@@ -7,7 +7,7 @@ description: "Add a custom model in WorkBuddy settings, enter the URL, key and m
 
 ## 1. Prepare a key and model
 
-First [create a key](/en/guide/api-key). Then, for your key's group, copy a model name recommended for Chat Completions from [model protocols](/en/developer/model-protocols), such as DeepSeek, GLM, Kimi or Qwen. GPT models too: choose only ones recommended for Chat Completions, not ones recommended for Responses.
+First [create a key](/en/guide/api-key). Then, for your key's group, copy a model name recommended for Chat Completions from [model protocols](/en/developer/model-protocols), such as DeepSeek, GLM, Kimi or Qwen. The same applies to GPT models: use only those recommended for Chat Completions, not those recommended for Responses.
 
 **WorkBuddy custom models support only OpenAI format, so Claude models are not recommended here.** When Claude models use OpenAI format, the cache rarely hits, so the same conversation costs noticeably more. To use Claude, use [Claude Code](/en/tools/claude-code) instead.
 
@@ -18,21 +18,23 @@ Open the [WorkBuddy website](https://www.workbuddy.cn), download the installer f
 
 ## 3. Add a custom model
 
-Click your **avatar** (头像) at the bottom left, go to **Settings** (设置) → **Models** (模型), then click **Add model** (添加模型). You can also click the model selector below the chat box and choose **Configure custom model** (配置自定义模型) at the bottom of the list. In the dialog, set **Provider** (供应商, OpenAI-compatible APIs only) to **Custom** (自定义). It sits in the **Other** (其他) group at the bottom of the list, so you may need to scroll down. Then fill in the table below:
+Click your **avatar** (头像) at the bottom left, go to **Settings** (设置) → **Models** (模型), then click **Add model** (添加模型). You can also click the model selector below the chat box and choose **Configure custom model** (配置自定义模型) at the bottom of the list. In the dialog, set **Provider** (供应商, OpenAI-compatible APIs only) to **Custom** (自定义). It sits in the **Other** (其他) group at the bottom of the list, so you may need to scroll down.
 
 ![Select Models in Settings, then click Add model under Custom models](/images/workbuddy/models-settings-windows.png)
 
 ![In the Add model dialog, choose Custom under the Other group](/images/workbuddy/add-model-provider-windows.png)
 
+Fill in the table below:
+
 | Field | What to enter |
 | --- | --- |
-| Endpoint URL / URL | `https://nexusapi.link/v1` |
+| **Endpoint URL** (接口地址) or **URL** | `https://nexusapi.link/v1` |
 | API Key | Your complete NexusAPI key |
-| Model name | The model name copied in step 1 |
+| **Model name** (模型名称) | The model name copied in step 1 |
 
-**Enter the URL only up to `/v1`.** By default, WorkBuddy automatically appends `/chat/completions`. Do not turn on the **Custom protocol** (自定义协议) toggle in advanced settings: when it is on, WorkBuddy uses your URL exactly as entered without completing it, and a URL ending at `/v1` makes calls fail.
+**Enter the URL only up to `/v1`.** By default, WorkBuddy automatically appends `/chat/completions`. Do not turn on the **Custom protocol** (自定义协议) toggle in **Advanced settings** (高级配置): when it is on, WorkBuddy uses your URL exactly as entered without completing it, and a URL ending at `/v1` makes calls fail.
 
-Enter the model ID as the model name, not the display name on the website. If there are options such as tool calling or image input, check them according to the model's capabilities; if unsure, check only tool calling at first. Click Save, then select the new model in the model selector. If you have added other models before, do not delete the existing entries.
+Enter the model ID as the model name, not the display name on the website. If there are options such as tool calling or image input, check them according to the model's capabilities; if unsure, check only tool calling at first. Click **Save** (保存), then select the new model in the model selector.
 
 The **Auxiliary task model** (辅助任务模型) section further down the Settings page picks a model for side tasks such as generating titles, conversation summaries and memory filtering. It is separate from the custom models you add here and does not need to be configured.
 
@@ -49,7 +51,7 @@ Start a new conversation and send “Reply only: connection successful. Do not m
 - **401 or authentication error:** the key is incomplete, contains spaces or is disabled. Copy the complete key again.
 - **Model does not exist:** enter the model ID as the model name. This key's group may also not include the model; copy one again for your current group.
 
-For other errors, check [Common API errors](/en/faq/common-errors) first. If that does not solve it, send support a screenshot of the model settings with the key hidden. Official guide: [WorkBuddy model configuration](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model). Button labels can vary by version.
+For other errors, check [Common API errors](/en/faq/common-errors) first. If that does not solve it, send support a screenshot of the model settings with the key hidden. Official guide: [WorkBuddy model configuration](https://www.codebuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Model). Button labels may change between versions.
 
 <span id="switch-back"></span>
 

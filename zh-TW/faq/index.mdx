@@ -34,7 +34,7 @@ description: "快速找到 NexusAPI 的串接、模型、帳務與錯誤排查�
   不能只憑報錯判斷。查看對應日誌的費用；有疑問就傳日誌截圖給客服核對。
 
 - **使用 Claude 模型，費用比預期高很多？**<br />
-  先看軟體是不是用 OpenAI 格式呼叫 Claude，這種方式快取很難命中。Claude Code、CC Switch 依教學設定即可；Magpie 要填 Anthropic 相容位址；CodeBuddy、WorkBuddy 只支援 OpenAI 格式，使用 Claude 建議改用 [Claude Code](/zh-TW/tools/claude-code)。
+  先看軟體是不是用 OpenAI 格式呼叫 Claude，這種方式快取很難命中。Claude Code、CC Switch 依教學設定即可；Magpie 要在「Anthropic 兼容」標籤填位址；CodeBuddy、WorkBuddy 只支援 OpenAI 格式，使用 Claude 建議改用 [Claude Code](/zh-TW/tools/claude-code)。
 
 - **有餘額卻提示額度不足？**<br />
   先看錢包餘額，再查 Key 額度與到期日。仍提示不足就問客服，不要急著重複儲值。
@@ -44,7 +44,7 @@ description: "快速找到 NexusAPI 的串接、模型、帳務與錯誤排查�
 - **400、401、429、500、502、503、504、524 代表什麼？**<br />
   開啟[報錯處理](/zh-TW/faq/common-errors)，找到同樣的報錯照著做。
 
-- **回報 400，提示某個參數不支援或取值不對？**<br />
+- **出現 400 錯誤，提示某個參數不支援或取值不對？**<br />
   依[參數錯誤對照](/zh-TW/faq/common-errors#param-errors)找到錯誤訊息裡的關鍵字，照著修改。使用現成軟體的，先升級到最新版再新建對話。
 
 - **長對話突然無法繼續？**<br />

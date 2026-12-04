@@ -18,21 +18,22 @@ Ouvrez le [site officiel de WorkBuddy](https://www.workbuddy.cn), téléchargez 
 
 ## 3. Ajouter un modèle personnalisé
 
-Cliquez sur l'**Avatar** (头像) en bas à gauche, ouvrez **Paramètres** (设置) → **Modèles** (模型), puis cliquez sur **Ajouter un modèle** (添加模型). Vous pouvez aussi cliquer sur le sélecteur de modèle sous la zone de conversation et choisir **Configurer un modèle personnalisé** (配置自定义模型) en bas de la liste. Dans la fenêtre, réglez **Fournisseur** (供应商, API compatibles OpenAI uniquement) sur **Personnalisé** (自定义). L'option se trouve dans le groupe **Autres** (其他) en bas de la liste, il faut parfois faire défiler. Remplissez ensuite selon le tableau ci-dessous :
-
+Cliquez sur l'**Avatar** (头像) en bas à gauche, ouvrez **Paramètres** (设置) → **Modèles** (模型), puis cliquez sur **Ajouter un modèle** (添加模型). Vous pouvez aussi cliquer sur le sélecteur de modèle sous la zone de conversation et choisir **Configurer un modèle personnalisé** (配置自定义模型) en bas de la liste. Dans la fenêtre, réglez **Fournisseur** (供应商, API compatibles OpenAI uniquement) sur **Personnalisé** (自定义). L'option se trouve dans le groupe **Autres** (其他) en bas de la liste, il faut parfois faire défiler.
 ![Sélectionnez « Modèles » dans les paramètres, puis cliquez sur « Ajouter un modèle »](/images/workbuddy/models-settings-windows.png)
 
 ![Dans la fenêtre « Ajouter un modèle », choisissez « Personnalisé » dans le groupe « Autres »](/images/workbuddy/add-model-provider-windows.png)
 
+Remplissez selon le tableau ci-dessous :
+
 | Champ | Valeur |
 | --- | --- |
-| Adresse de l'interface / URL | `https://nexusapi.link/v1` |
+| **Adresse de l'API** (接口地址) / URL | `https://nexusapi.link/v1` |
 | API Key | Votre clé NexusAPI complète |
-| Nom du modèle | Le nom de modèle copié à l'étape 1 |
+| **Nom du modèle** (模型名称) | Le nom de modèle copié à l'étape 1 |
 
 **Il suffit que l'adresse s'arrête à `/v1`** : par défaut, WorkBuddy complète automatiquement `/chat/completions`. N'activez pas l'option **Protocole personnalisé** (自定义协议) dans les paramètres avancés : une fois activée, l'adresse saisie est utilisée telle quelle, sans complément, et une adresse qui s'arrête à `/v1` fait échouer les appels.
 
-Le nom du modèle est l'ID du modèle, pas le nom affiché sur le site. Si des cases comme l'appel d'outils ou l'entrée d'images sont proposées, cochez-les selon les capacités du modèle ; en cas de doute, cochez seulement l'appel d'outils. Cliquez sur Enregistrer, puis sélectionnez le modèle ajouté dans le sélecteur de modèle. Si d'autres modèles ont déjà été ajoutés, ne supprimez pas les entrées existantes.
+Le nom du modèle est l'ID du modèle, pas le nom affiché sur le site. Si des cases comme l'appel d'outils ou l'entrée d'images sont proposées, cochez-les selon les capacités du modèle ; en cas de doute, cochez seulement l'appel d'outils. Cliquez sur **Enregistrer** (保存), puis sélectionnez le modèle ajouté dans le sélecteur de modèle.
 
 La section **Modèle des tâches auxiliaires** (辅助任务模型), plus bas dans les paramètres, sert à choisir un modèle pour les tâches annexes : titres, résumés de conversation, filtrage de la mémoire. Elle est distincte des modèles personnalisés ajoutés ici et n'a pas à être configurée.
 
@@ -40,12 +41,12 @@ La configuration et la clé sont enregistrées uniquement en local, dans le fich
 
 ## 4. Envoyer un message de test
 
-Créez une conversation et envoyez « Réponds seulement : connexion réussie. Ne modifie aucun fichier. » Après une réponse complète, vérifiez le modèle et le groupe de cet appel dans les [journaux](https://nexusapi.link/usage-logs/common). Le test consomme un peu de crédit.
+Ouvrez une nouvelle conversation et envoyez « Réponds seulement : connexion réussie. Ne modifie aucun fichier. » Après une réponse complète, vérifiez le modèle et le groupe de cet appel dans les [journaux](https://nexusapi.link/usage-logs/common). Le test consomme un peu de crédit.
 
 ## 5. Blocages courants
 
 - **Modèle grisé, impossible à sélectionner, ou code d'erreur 4100 :** la configuration est incomplète. Cliquez sur **Aller à la configuration** (前往配置) à côté du modèle, complétez l'adresse et la clé API, puis enregistrez.
-- **Interface introuvable :** vérifiez si l'option **Protocole personnalisé** est activée ; désactivez-la et gardez une adresse qui s'arrête à `/v1`.
+- **Endpoint introuvable :** vérifiez si l'option **Protocole personnalisé** est activée ; désactivez-la et gardez une adresse qui s'arrête à `/v1`.
 - **Erreur 401 ou échec d'authentification :** clé incomplète, avec des espaces ou désactivée ; recopiez la clé complète.
 - **Modèle inexistant :** le nom du modèle doit être l'ID du modèle ; il est aussi possible que le groupe de la clé ne propose pas ce modèle ; recopiez un nom du groupe actuel.
 

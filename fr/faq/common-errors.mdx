@@ -11,30 +11,32 @@ Ne réessayez pas en boucle. Faites confirmer par le support la compatibilité d
 
 <Accordion title="Détails techniques (facultatifs)">
 
-Si le message contient `status_code=500` et `not implemented`, vérifiez d’abord que le modèle sélectionné prend en charge le protocole de l’endpoint appelé. Par exemple, `/v1/responses` requiert `openai-response` dans `supported_endpoint_types`. En l’absence de ce type, il s’agit d’une **incompatibilité de protocole**, pas d’une indisponibilité temporaire.
+Si le message contient `status_code=500` et `not implemented`, vérifiez d'abord que le modèle sélectionné prend en charge le protocole de l'endpoint appelé. Par exemple, `/v1/responses` requiert `openai-response` dans `supported_endpoint_types`. En l'absence de ce type, il s'agit d'une **incompatibilité de protocole**, pas d'une indisponibilité temporaire.
 
-1. Dans une application maison, choisissez l’endpoint selon `supported_endpoint_types` ; utilisez `/v1/chat/completions` lorsqu’il contient `openai`.
+1. Dans une application maison, choisissez l'endpoint selon `supported_endpoint_types` ; utilisez `/v1/chat/completions` lorsqu'il contient `openai`.
 2. Dans Claude Code, suivez le [guide Claude Code](/fr/tools/claude-code) et vérifiez que le modèle prend en charge `anthropic`.
 3. Choisissez l'endpoint correspondant avant un nouvel essai : attendre ou changer de réseau ne corrige pas ce problème.
 
-Pour le support, fournissez un exemple expurgé, le modèle et l’identifiant de requête (Request ID), jamais la clé.
+Pour le support, fournissez un exemple expurgé, le modèle et l'identifiant de requête (Request ID), jamais la clé.
 
 </Accordion>
 
-## 400 Bad Request / paramètres incompatibles
+<span id="bad-request"></span>
 
-Sauvegardez le contenu important et testez un message court dans une nouvelle conversation. Si nécessaire, envoyez application, modèle et capture au support.
+## 400 Bad Request / paramètres incompatibles
 
 Si le message d'erreur cite un nom de paramètre précis, corrigez-le à l'aide du [tableau des erreurs de paramètres](#param-errors) ci-dessous.
 
 Avec un modèle Claude, si le message d'erreur mentionne `temperature` ou `adaptive thinking` et que vous utilisez une application prête à l'emploi, elle appelle très probablement Claude au format OpenAI. Passez à un accès Claude natif en suivant le [guide Claude Code](/fr/tools/claude-code) ; avec Magpie, renseignez l'adresse compatible Anthropic comme indiqué dans le [guide Magpie](/fr/tools/magpie), puis testez dans une nouvelle session.
 
+Si aucun de ces cas ne s'applique, sauvegardez le contenu important et testez un message court dans une nouvelle conversation. Si l'erreur persiste, envoyez au support le nom de l'application, le modèle et une capture.
+
 <Accordion title="Détails techniques (facultatifs)">
 
-Une 400 indique généralement un format de requête, un paramètre ou un état de session non valide pour l’endpoint.
+Une 400 indique généralement un format de requête, un paramètre ou un état de session non valide pour l'endpoint.
 
-1. Recopiez l’ID exact du modèle depuis la Place des modèles.
-2. Vérifiez le couple endpoint/modèle/client dans l’[aperçu d’intégration](/fr/guide/integration-overview).
+1. Recopiez l'ID exact du modèle depuis la Place des modèles.
+2. Vérifiez le couple endpoint/modèle/client dans l'[aperçu d'intégration](/fr/guide/integration-overview).
 3. Vérifiez la compatibilité des paramètres image, outils, raisonnement ou reprise de session.
 4. Mettez à jour un client ou SDK ancien.
 5. Créez une nouvelle session et envoyez un texte court.
@@ -47,7 +49,7 @@ Après avoir corrigé la cause probable, faites une requête minimale pour véri
 
 ## Tableau des erreurs de paramètres
 
-**Avec une application prête à l'emploi comme Claude Code ou Codex, mettez-la d'abord à jour vers la dernière version, puis testez dans une nouvelle session.** Les corrections de paramètres ci-dessous concernent surtout ceux qui écrivent leur propre programme ou passent par une passerelle d'entreprise ou un outil de conversion. Repérez dans le message d'erreur le mot-clé de la colonne de gauche et appliquez la correction de droite.
+**Avec une application prête à l'emploi comme Claude Code ou Codex, mettez-la d'abord à jour vers la dernière version, puis testez dans une nouvelle session ; avec un modèle Claude, si l'erreur mentionne `temperature` ou `adaptive thinking`, vérifiez d'abord selon les [explications ci-dessus](#bad-request) si l'application utilise le format OpenAI.** Les corrections de paramètres ci-dessous concernent surtout ceux qui écrivent leur propre programme ou passent par une passerelle d'entreprise ou un outil de conversion. Repérez dans le message d'erreur le mot-clé de la colonne de gauche et appliquez la correction de droite.
 
 ### Modèles Claude
 
@@ -75,48 +77,48 @@ Si l'erreur persiste, envoyez au support le nom de l'application, le modèle, l'
 
 ## 401 Unauthorized
 
-Recopiez la clé complète, collez-la puis redémarrez. Vérifiez qu’elle est activée et non expirée. Ne l’envoyez pas au support.
+Recopiez la clé complète, collez-la puis redémarrez. Vérifiez qu'elle est activée et non expirée. Ne l'envoyez pas au support.
 
 <Accordion title="Détails techniques (facultatifs)">
 
-Les causes habituelles sont une clé absente, incorrecte, désactivée, expirée ou un en-tête d’authentification mal formé.
+Les causes habituelles sont une clé absente, incorrecte, désactivée, expirée ou un en-tête d'authentification mal formé.
 
 ```http
 Authorization: Bearer YOUR_API_KEY
 ```
 
-Recopiez la clé depuis la console et vérifiez l’URL. Ne donnez pas sa valeur complète au support. En cas de fuite présumée, désactivez l’ancienne clé, créez-en une nouvelle et mettez à jour l’application.
+Recopiez la clé depuis la console et vérifiez l'URL. Ne donnez pas sa valeur complète au support. En cas de fuite présumée, désactivez l'ancienne clé, créez-en une nouvelle et mettez à jour l'application.
 
 </Accordion>
 
 ## 403 Forbidden
 
-Si l’erreur indique une IP non autorisée, consultez d’abord le [guide de la liste blanche IP](/fr/guide/ip-whitelist). Ne videz pas simplement la liste et n’autorisez pas toutes les IP.
+Si l'erreur indique une IP non autorisée, consultez d'abord le [guide de la liste blanche IP](/fr/guide/ip-whitelist). Ne videz pas simplement la liste et n'autorisez pas toutes les IP.
 
 Faites vérifier les droits du modèle et du groupe par le support, sans changer de clé en boucle.
 
 <Accordion title="Détails techniques (facultatifs)">
 
-Une 403 signifie que cette requête est refusée : groupe non autorisé, restriction de modèle, liste d’IP non correspondante, état du compte ou refus du service en amont.
+Une 403 signifie que cette requête est refusée : groupe non autorisé, restriction de modèle, liste d'IP non correspondante, état du compte ou refus du service en amont.
 
-Vérifiez le groupe, les restrictions de modèle et la liste d’IP, puis testez une courte requête texte. Si l’erreur persiste, fournissez Request ID, modèle, heure et message original. Des essais fréquents ou la création de nouvelles clés ne résolvent pas une restriction d'accès.
+Vérifiez le groupe, les restrictions de modèle et la liste d'IP, puis testez une courte requête texte. Si l'erreur persiste, fournissez Request ID, modèle, heure et message original. Des essais fréquents ou la création de nouvelles clés ne résolvent pas une restriction d'accès.
 
 </Accordion>
 
 ## 404 Not Found / mauvaise adresse
 
-Recopiez l’adresse du [guide de l’application](/fr/tools), sans ajouter de chemin.
+Recopiez l'adresse du [guide de l'application](/fr/tools), sans ajouter de chemin.
 
 <Accordion title="Détails techniques (facultatifs)">
 
 Vérifiez en priorité :
 
-- que l’URL de base n’est pas devenue `/v1/v1/...` ;
-- que le client n’ajoute pas déjà `/v1` ou le chemin ;
+- que l'URL de base n'est pas devenue `/v1/v1/...` ;
+- que le client n'ajoute pas déjà `/v1` ou le chemin ;
 
-Les règles diffèrent par outil : consultez le [guide de l’outil](/fr/tools/).
+Les règles diffèrent par outil : consultez le [guide de l'outil](/fr/tools/).
 
-Un modèle indisponible n’est généralement pas une 404. Un modèle absent du groupe, temporairement indisponible ou sans service disponible produit plus souvent `503` / `no available channel`.
+Un modèle indisponible n'est généralement pas une 404. Un modèle absent du groupe, temporairement indisponible ou sans service disponible produit plus souvent `503` / `no available channel`.
 
 </Accordion>
 
@@ -126,26 +128,26 @@ Attendez la fin des requêtes, réduisez les tâches simultanées et essayez une
 
 <Accordion title="Détails techniques (facultatifs)">
 
-Une 429 peut venir d’une limite de débit ou du modèle. `Concurrency limit exceeded for user` signale généralement une limite de concurrence du client ou du service en amont ; le seul code HTTP ne prouve pas une panne de clé.
+Une 429 peut venir d'une limite de débit ou du modèle. `Concurrency limit exceeded for user` signale généralement une limite de concurrence du client ou du service en amont ; le seul code HTTP ne prouve pas une panne de clé.
 
 - Réduisez la concurrence ; respectez `Retry-After`, sinon utilisez un délai croissant entre les tentatives, avec une variation aléatoire.
 - Ne faites pas réessayer rapidement plusieurs programmes avec la même clé.
-- Si l’erreur persiste à faible cadence, transmettez l’identifiant de requête (Request ID).
+- Si l'erreur persiste à faible cadence, transmettez l'identifiant de requête (Request ID).
 
 </Accordion>
 
 ## 500, 502, 503, 504 ou 524
 
-Conservez l’erreur, attendez 10–30 secondes et essayez une fois. Si elle persiste, contactez le support. Pour `not implemented`, suivez la première rubrique.
+Conservez l'erreur, attendez 10–30 secondes et essayez une fois. Si elle persiste, contactez le support. Pour `not implemented`, suivez la première rubrique.
 
 <Accordion title="Détails techniques (facultatifs)">
 
-Hors incompatibilité `not implemented`, ces codes indiquent souvent un échec de traitement, une rupture de connexion, un service occupé ou un délai d’attente. Ils ne signifient pas forcément que la clé ou le prompt est incorrect.
+Hors incompatibilité `not implemented`, ces codes indiquent souvent un échec de traitement, une rupture de connexion, un service occupé ou un délai d'attente. Ils ne signifient pas forcément que la clé ou le prompt est incorrect.
 
 | Statut | Action recommandée |
 | --- | --- |
-| `500` / `502` / `503` | Attendez 10 à 30 secondes, puis réessayez une seule fois. Gardez l’identifiant de requête (Request ID) si cela continue. |
-| `504` / `524` | Réduisez si possible contexte, appels d’outils ou longueur de sortie, puis réessayez plus tard. |
+| `500` / `502` / `503` | Attendez 10 à 30 secondes, puis réessayez une seule fois. Gardez l'identifiant de requête (Request ID) si cela continue. |
+| `504` / `524` | Réduisez si possible contexte, appels d'outils ou longueur de sortie, puis réessayez plus tard. |
 
 En cas d'échecs répétés du même modèle, suspendez les longues tâches supplémentaires, conservez les informations et contactez le support.
 
@@ -153,19 +155,19 @@ En cas d'échecs répétés du même modèle, suspendez les longues tâches supp
 
 ## `no available channel` / aucun service actuel pour ce modèle
 
-Vérifiez que votre groupe propose ce modèle et copiez son nom tel quel : même casse, sans préfixe comme `codex/`. Si l’erreur persiste, contactez le support, sans recharger ni créer de clé pour cette erreur.
+Vérifiez que votre groupe propose ce modèle et copiez son nom tel quel : même casse, sans préfixe comme `codex/`. Si l'erreur persiste, contactez le support, sans recharger ni créer de clé pour cette erreur.
 
 <Accordion title="Détails techniques (facultatifs)">
 
-Le groupe de la clé actuelle n’a temporairement aucun service disponible pour ce modèle. Un ID mal saisi, un modèle non proposé dans ce groupe, une indisponibilité temporaire ou une maintenance peuvent produire ce message.
+Le groupe de la clé actuelle n'a temporairement aucun service disponible pour ce modèle. Un ID mal saisi, un modèle non proposé dans ce groupe, une indisponibilité temporaire ou une maintenance peuvent produire ce message.
 
-Réessayez plus tard ou choisissez un autre modèle visible pour ce groupe. Si cela persiste, envoyez le nom du modèle, l’identifiant de requête (Request ID) et l’heure ; ce message n'est pas lié à l'ajout de crédit ou à la recréation d'une clé.
+Réessayez plus tard ou choisissez un autre modèle visible pour ce groupe. Si cela persiste, envoyez le nom du modèle, l'identifiant de requête (Request ID) et l'heure ; ce message n'est pas lié à l'ajout de crédit ou à la recréation d'une clé.
 
 </Accordion>
 
 ## `Concurrency limit exceeded for user`
 
-Attendez la fin des requêtes et réduisez les tâches simultanées. Une nouvelle clé n’est généralement pas nécessaire.
+Attendez la fin des requêtes et réduisez les tâches simultanées. Une nouvelle clé n'est généralement pas nécessaire.
 
 <Accordion title="Détails techniques (facultatifs)">
 
@@ -173,13 +175,13 @@ Le compte a atteint son nombre maximal de requêtes actives. Attendez la fin des
 
 </Accordion>
 
-## Erreurs de longues sessions ou d’appels d’outils
+## Erreurs de longues sessions ou d'appels d'outils
 
 ### `Invalid signature in thinking block`
 
-Le contenu de raisonnement sauvegardé ne peut plus être vérifié, souvent après la reprise d’une longue session, un changement de client ou de compatibilité. Créez une nouvelle session, mettez à jour le client et évitez de poursuivre une même session sur plusieurs appareils.
+Le contenu de raisonnement sauvegardé ne peut plus être vérifié, souvent après la reprise d'une longue session, un changement de client ou de compatibilité. Créez une nouvelle session, mettez à jour le client et évitez de poursuivre une même session sur plusieurs appareils.
 
-Si vous écrivez votre propre programme : envoyez le même `metadata.user_id` pour toute une conversation (nouvelle valeur pour une nouvelle conversation, pas à chaque requête) et renvoyez tels quels le contenu de réflexion et les signatures de l'historique, sans les modifier ni les assembler.
+Si vous écrivez votre propre programme : envoyez le même `metadata.user_id` pour toute une session (nouvelle valeur pour une nouvelle session, pas à chaque requête) et renvoyez tels quels le contenu de réflexion et les signatures de l'historique, sans les modifier ni les assembler.
 
 ### Erreurs liées à `previous_response_id`
 
@@ -193,15 +195,15 @@ Le contenu de raisonnement chiffré enregistré précédemment ne peut plus êtr
 
 ### `Content block not found`
 
-Le client n’a pas reçu un fragment de contenu attendu, souvent pendant une longue conversation, un appel d’outil ou un flux interrompu. Ouvrez une nouvelle session, raccourcissez l’entrée et effectuez d’abord un test simple. Si le problème persiste, désactivez temporairement les appels d’outils non indispensables et transmettez au support l’identifiant de requête (Request ID), l’heure, le modèle et l’erreur d’origine. Nous utiliserons ces éléments pour vérifier l’état du service.
+Le client n'a pas reçu un fragment de contenu attendu, souvent pendant une longue session, un appel d'outil ou un flux interrompu. Ouvrez une nouvelle session, raccourcissez l'entrée et effectuez d'abord un test simple. Si le problème persiste, désactivez temporairement les appels d'outils non indispensables et transmettez au support l'identifiant de requête (Request ID), l'heure, le modèle et l'erreur d'origine. Nous utiliserons ces éléments pour vérifier l'état du service.
 
 ## Le compte est crédité mais la clé indique une limite insuffisante
 
-Vérifiez le crédit du compte, la limite de la clé, son expiration et le groupe de la clé. Un message isolé peut aussi venir d'une limite de clé, d'une expiration ou d'une règle de groupe : vérifiez-les avant de recharger. En cas de persistance, fournissez l’identifiant de requête (Request ID).
+Vérifiez le crédit du compte, la limite de la clé, son expiration et le groupe de la clé. Un message isolé peut aussi venir d'une limite de clé, d'une expiration ou d'une règle de groupe : vérifiez-les avant de recharger. En cas de persistance, fournissez l'identifiant de requête (Request ID).
 
 ## Une erreur sera-t-elle automatiquement réussie plus tard ?
 
-Une erreur ne signifie pas nécessairement que la plateforme terminera la requête plus tard. Les appels ordinaires n’ont pas de garantie de réessai automatique au niveau plateforme. Une nouvelle requête du client crée généralement un nouveau Request ID.
+Une erreur ne signifie pas nécessairement que la plateforme terminera la requête plus tard. Les appels ordinaires n'ont pas de garantie de réessai automatique au niveau plateforme. Une nouvelle requête du client crée généralement un nouveau Request ID.
 
 Décidez à partir du journal final du même Request ID et de la réception complète du contenu côté client. En cas de suspicion de double débit, fournissez les Request ID et heures concernés.
 
@@ -215,4 +217,4 @@ Erreur ou capture :
 Request ID (si disponible) :
 ```
 
-Laissez les champs inconnus vides. N’envoyez ni clé complète, ni mot de passe, ni code de vérification.
+Laissez les champs inconnus vides. N'envoyez ni clé complète, ni mot de passe, ni code de vérification.

@@ -9,7 +9,7 @@ Magpie exécute une passerelle locale (`127.0.0.1:3425`) : les requêtes de Clau
 
 ## 1. Installer Magpie
 
-Ouvrez le [site officiel de Magpie](https://usemagpie.ai) et téléchargez le programme d'installation de votre système : macOS, Windows et Linux sont pris en charge. Sous Windows, utilisez simplement le programme d'installation. Sous macOS et Linux, vous pouvez aussi installer depuis le terminal :
+Ouvrez le [site officiel de Magpie](https://usemagpie.ai) et téléchargez le programme d'installation de votre système : macOS, Windows et Linux sont pris en charge. Sous macOS et Linux, vous pouvez aussi installer depuis le terminal :
 
 ```bash
 curl -fsSL https://usemagpie.ai/install.sh | sh
@@ -17,65 +17,68 @@ curl -fsSL https://usemagpie.ai/install.sh | sh
 
 Une fois installé, Magpie reste dans la barre des menus ou la zone de notification. Fermer la fenêtre ne le quitte pas ; si vous quittez complètement Magpie, la passerelle s'arrête aussi et Claude Code et Codex ne peuvent plus se connecter.
 
+## 2. Préparer la clé et le modèle
 
-## 2. Ajouter un fournisseur personnalisé
-
-[Créez d'abord une clé](/fr/guide/api-key). Ouvrez Magpie, allez dans la page **Fournisseurs** (供应商) et cliquez sur **＋ Fournisseur personnalisé** (＋ 自定义供应商). Remplissez selon le tableau ci-dessous :
-
-![Le bouton « ＋ 自定义供应商 » sur la page Fournisseurs](/images/magpie/add-custom-provider.png)
-
-| Champ | Valeur |
-| --- | --- |
-| Nom | NexusAPI |
-| Base URL | Voir le tableau suivant : renseignez le protocole de chaque Agent utilisé |
-| Modèles | Les ID de modèles voulus, séparés par des virgules |
-| Clé | Votre clé NexusAPI complète |
-
-![La boîte de dialogue « Fournisseur personnalisé » : nom, rangée d'onglets de protocole au-dessus de Base URL, clé et champ Modèles avec « Récupérer les modèles »](/images/magpie/custom-provider-dialog.png)
-
-Au-dessus de Base URL se trouve une rangée d'onglets de protocole ; chaque onglet a sa propre adresse :
-
-| Onglet | Quand le remplir | Base URL |
-| --- | --- | --- |
-| Anthropic compatible (Anthropic 兼容) | Vous utilisez Claude Code | `https://nexusapi.link` |
-| OpenAI Responses | Vous utilisez Codex | `https://nexusapi.link/v1` |
-| OpenAI compatible (OpenAI 兼容) | Inutile pour cette page | `https://nexusapi.link/v1` |
-
-Si vous utilisez les deux Agents, remplissez les deux onglets. Arrêtez-vous à `/v1` ou à l'adresse racine ; n'ajoutez pas `/chat/completions`, `/v1/responses` ni `/v1/messages`.
-
-**Avec les modèles Claude, l'adresse Anthropic compatible est obligatoire.** Sans elle, les requêtes de Claude Code sont converties au format OpenAI : le cache ne fonctionne presque plus, le coût augmente et les erreurs sont plus fréquentes.
-
-Vous pouvez aussi cliquer sur **Récupérer les modèles** (获取模型) et cocher les modèles dans la liste. Une fois tout rempli, cliquez sur **Détecter le protocole** (检测协议) pour tester les modèles sélectionnés un par un, puis enregistrez.
-
-La clé est enregistrée localement dans `~/.config/magpie/providers.json` (sous Windows : `%USERPROFILE%\.config\magpie\providers.json`), lisible uniquement par le compte utilisateur actuel de l'ordinateur. N'envoyez pas ce fichier à d'autres personnes et ne le validez pas dans un dépôt de code.
-
-## 3. Choisir le modèle de chaque Agent
-
-Dans la [Place des modèles](https://nexusapi.link/pricing), sélectionnez le groupe de la clé actuelle et copiez le nom du modèle selon l'Agent :
+[Créez d'abord une clé](/fr/guide/api-key), puis, dans la [Place des modèles](https://nexusapi.link/pricing), sélectionnez le groupe de cette clé et copiez le nom du modèle selon l'Agent utilisé :
 
 | Agent | Modèle à choisir |
 | --- | --- |
 | Claude Code | Un modèle Claude du groupe actuel |
 | Codex | Un modèle GPT recommandé pour Responses dans les [protocoles des modèles](/fr/developer/model-protocols) ; tous les groupes GPT ne prennent pas en charge Codex |
 
-Pour Claude Code, choisissez un modèle Claude. Choisir un modèle GPT ou un autre modèle oblige Magpie à convertir entre protocoles, ce qui peut provoquer des erreurs. En cas d'erreur, revenez d'abord à un modèle Claude, puis envoyez une capture de l'erreur au support.
+Si vous choisissez un modèle GPT ou un autre modèle pour Claude Code, Magpie doit convertir entre protocoles, ce qui peut provoquer des erreurs. En cas d'erreur, revenez d'abord à un modèle Claude, puis envoyez une capture de l'erreur au support.
+
+## 3. Ajouter un fournisseur personnalisé
+
+Ouvrez Magpie, allez dans la page **Fournisseurs** (供应商) et cliquez sur **＋ Fournisseur personnalisé** (＋ 自定义供应商) :
+
+![Le bouton « ＋ 自定义供应商 » sur la page Fournisseurs](/images/magpie/add-custom-provider.png)
+
+Dans la boîte de dialogue, remplissez les champs selon le tableau ci-dessous et laissez les autres options par défaut :
+
+![La boîte de dialogue « Fournisseur personnalisé » : nom, onglets de protocole sur la ligne Base URL avec le champ d'adresse en dessous, clé API, champ Modèles et bouton « Récupérer les modèles »](/images/magpie/custom-provider-dialog.png)
+
+| Champ | Valeur |
+| --- | --- |
+| **Nom** (名称) | NexusAPI |
+| Base URL | Selon le tableau des protocoles ci-dessous |
+| **Clé API** (API 密钥) | Votre clé NexusAPI complète |
+| **Modèles** (模型) | Le nom de modèle copié à l'étape 2 ; séparez-en plusieurs par des virgules. Vous pouvez aussi cliquer sur **Récupérer les modèles** (获取模型) et les cocher dans la liste |
+
+La ligne Base URL contient une rangée d'onglets de protocole, avec un seul champ d'adresse en dessous. Cliquez d'abord sur l'onglet voulu, puis saisissez l'adresse correspondante dans le champ ; pour en renseigner un autre, passez à cet onglet et saisissez son adresse :
+
+| Onglet | Quand le remplir | Adresse |
+| --- | --- | --- |
+| **Compatible Anthropic** (Anthropic 兼容) | Vous utilisez Claude Code | `https://nexusapi.link` |
+| OpenAI Responses | Vous utilisez Codex | `https://nexusapi.link/v1` |
+| **Compatible OpenAI** (OpenAI 兼容) | Inutile pour cette page | `https://nexusapi.link/v1` |
+
+Si vous utilisez les deux Agents, remplissez les deux onglets. Arrêtez-vous à `/v1` ou à l'adresse racine ; n'ajoutez pas `/chat/completions`, `/v1/responses` ni `/v1/messages`.
+
+**Avec les modèles Claude, l'adresse compatible Anthropic est obligatoire.** Sans elle, les requêtes de Claude Code sont converties au format OpenAI : le cache ne fonctionne presque plus, le coût augmente et les erreurs sont plus fréquentes.
+
+Une fois tout rempli, cliquez sur **Tester les modèles sélectionnés un par un** (逐个检测已选模型) ; une fois le test réussi, cliquez sur **Ajouter** (添加).
+
+La clé est enregistrée localement dans `~/.config/magpie/providers.json` (sous Windows : `%USERPROFILE%\.config\magpie\providers.json`), lisible uniquement par le compte utilisateur actuel de l'ordinateur. N'envoyez pas ce fichier à d'autres personnes et ne le validez pas dans un dépôt de code.
+
+## 4. Connecter l'Agent et choisir le modèle
 
 Allez dans la page **Agent** et connectez l'Agent à utiliser :
 
-- À la première utilisation, la page affiche un démarrage rapide. Sous **Connecter un agent** (接入一个 agent), cliquez sur la carte **Claude Code** ou **Codex**. Seuls les Agents installés sur cet ordinateur apparaissent.
-- Sans démarrage rapide, activez l'interrupteur à droite de la ligne de cet Agent dans la liste.
+- À la première utilisation, la page affiche **Démarrage rapide** (快速上手). Sous **Connecter un agent** (接入一个 agent), cliquez sur la carte **Claude Code** ou **Codex**. Seuls les Agents installés sur cet ordinateur apparaissent.
+- Sans **Démarrage rapide** (快速上手), activez l'interrupteur à droite de la ligne de cet Agent dans la liste.
 
-![Les cartes Claude Code et Codex sous Connecter un agent, page Agent](/images/magpie/agent-quickstart-connect.png)
+![Les cartes Claude Code et Codex sous « Connecter un agent », page Agent](/images/magpie/agent-quickstart-connect.png)
 
 ![La liste des Agents, page Agent, avec un interrupteur de connexion à droite de chaque ligne](/images/magpie/agent-connect-list.png)
 
-Une fois connecté, ouvrez la liste des modèles de cette ligne et choisissez le modèle correspondant sous **NexusAPI** ; la zone de recherche en haut filtre par nom, et vous pouvez aussi saisir directement l'ID copié. Ne choisissez pas un groupe de routage commençant par `auto/` : Magpie en crée un automatiquement lorsqu'un autre fournisseur dans Magpie propose un modèle du même nom, et les requêtes peuvent alors partir chez cet autre fournisseur. Magpie écrit ensuite le modèle dans le fichier de configuration propre à cet Agent, en ne modifiant que les éléments nécessaires : les commentaires et autres réglages existants sont conservés.
+Une fois connecté, ouvrez la liste des modèles de cette ligne et choisissez, sous **NexusAPI**, le modèle copié à l'étape 2 ; la zone de recherche en haut filtre par nom, et vous pouvez aussi saisir directement l'ID du modèle. Ne choisissez pas un groupe de routage commençant par `auto/` : Magpie en crée un automatiquement lorsqu'un autre fournisseur dans Magpie propose un modèle du même nom, et les requêtes peuvent alors partir chez cet autre fournisseur. Magpie écrit ensuite le modèle dans le fichier de configuration propre à cet Agent, en ne modifiant que les éléments nécessaires : les commentaires et autres réglages existants sont conservés.
 
 Sous la ligne Codex se trouve un curseur d'intensité de raisonnement. Laissez la valeur par défaut ; si vous la modifiez, choisissez uniquement un niveau pris en charge par le modèle, sinon vous obtiendrez une erreur 400.
 
 Les sessions déjà ouvertes gardent l'ancien modèle. Ouvrez une nouvelle session ; avec Codex, redémarrez aussi l'application Codex et les sessions `codex` déjà ouvertes.
 
-## 4. Démarrer et tester
+## 5. Démarrer et tester
 
 Lancez l'outil correspondant dans le terminal :
 
@@ -94,15 +97,15 @@ codex
 
 Envoyez « Réponds seulement : connexion réussie. Ne modifie aucun fichier. » Après une réponse complète, vérifiez le modèle et le groupe de cet appel dans les [journaux](https://nexusapi.link/usage-logs/common). La page **Utilisation** (用量) de Magpie n'est qu'indicative : les journaux NexusAPI font foi. Le test consomme un peu de crédit.
 
-Pour vérifier que les requêtes passent bien par Magpie jusqu'à NexusAPI : dans Claude Code, tapez `/model` ; le modèle actuel porte la mention « via magpie ». La page **Routing** (路由) de Magpie indique à quel fournisseur chaque requête a été envoyée.
+Pour vérifier que les requêtes passent bien par Magpie jusqu'à NexusAPI : dans Claude Code, tapez `/model` ; le modèle actuel porte la mention « via magpie ». La page **Routage** (路由) de Magpie indique à quel fournisseur chaque requête a été envoyée.
 
-## 5. Blocages courants
+## 6. Blocages courants
 
 - **Modèle introuvable :** saisissez directement le nom copié dans la page **Agent**. En cas d'erreur d'appel, vérifiez que l'adresse ne contient pas de chemin en trop (seulement jusqu'à `/v1` ou l'adresse racine) et que le groupe de la clé propose ce modèle.
 - **L'ancien service est toujours appelé :** la ligne n'utilise pas un modèle NexusAPI, ou aucune nouvelle session n'a été ouverte après le changement.
-- **Passerelle injoignable, ou erreur 502 sans requête correspondante dans la page Routing de Magpie :** Magpie n'est pas lancé, ou un logiciel proxy (Clash, Surge, etc. avec proxy système ou mode TUN activé) redirige les requêtes envoyées à `127.0.0.1:3425`. Ajoutez dans le proxy une règle de connexion directe pour `127.0.0.0/8`, placée avant les autres règles ; l'ajouter seulement à la liste de contournement ne suffit pas toujours.
-- **Port déjà utilisé :** dans Magpie, ouvrez **Settings** → **Network and sharing** → **Gateway address** et choisissez un autre port ; Claude Code et Codex déjà connectés sont mis à jour automatiquement. Sous Windows, le système peut aussi avoir réservé ce port pour Hyper-V ou WSL ; changer de port règle aussi ce cas.
-- **Erreur 502 indiquant not an API reply :** une adresse est incorrecte. Revenez à l'étape 2 et vérifiez les deux adresses.
+- **Passerelle injoignable, ou erreur 502 sans requête correspondante dans la page Routage de Magpie :** Magpie n'est pas lancé, ou un logiciel proxy (Clash, Surge, etc. avec proxy système ou mode TUN activé) redirige les requêtes envoyées à `127.0.0.1:3425`. Ajoutez dans le proxy une règle de connexion directe pour `127.0.0.0/8`, placée avant les autres règles ; l'ajouter seulement à la liste de contournement ne suffit pas toujours.
+- **Port déjà utilisé :** dans Magpie, ouvrez **Paramètres** (设置) → **Réseau et partage** (网络与共享) → **Adresse de la passerelle** (网关地址) et choisissez un autre port ; Claude Code et Codex déjà connectés sont mis à jour automatiquement. Sous Windows, le système peut aussi avoir réservé ce port pour Hyper-V ou WSL ; changer de port règle aussi ce cas.
+- **Erreur 502 indiquant not an API reply :** une adresse est incorrecte. Revenez à l'étape 3 et vérifiez les onglets utilisés : l'onglet compatible Anthropic prend seulement l'adresse racine, l'onglet OpenAI Responses s'arrête à `/v1`.
 - **Erreur 401 :** clé incomplète, avec des espaces ou désactivée. Modifiez le fournisseur et collez de nouveau la clé complète.
 - **La conversation principale fonctionne, mais la génération de titres ou les sous-agents échouent :** Claude Code exécute les petites tâches sur le niveau haiku. Dans la page **Agent**, ligne Claude Code, réglez le niveau haiku sur un modèle disponible dans votre groupe, ou sur le même modèle que le modèle principal.
 
@@ -112,9 +115,9 @@ Pour les autres erreurs, consultez d'abord les [erreurs API courantes](/fr/faq/c
 
 ## Changer de modèle ou revenir au service précédent
 
-- **Changer de modèle :** dans la page **Agent**, cliquez sur le modèle de cette ligne. Le champ de recherche filtre par nom, ou saisissez directement un ID de modèle, puis ouvrez une nouvelle session. Le modèle doit être disponible dans le groupe de la clé ; voir [changer de modèle](/fr/billing/models-pricing#change-model).
-- **Ne plus utiliser Magpie temporairement :** dans cette ligne, choisissez **Par défaut (sans magpie)** pour utiliser le modèle par défaut de l'Agent.
-- **Couper complètement :** dans cette ligne, choisissez **Déconnecter magpie (restaurer la configuration)** ; Magpie rétablit la configuration telle qu'elle était avant la connexion. Vous pouvez aussi désactiver l'interrupteur à droite de la ligne. Redémarrez ensuite l'outil et revenez au service d'origine.
+- **Changer de modèle :** dans la page **Agent**, cliquez sur le modèle de cette ligne. Le champ de recherche filtre par nom, ou saisissez directement un ID de modèle, puis ouvrez une nouvelle session. Le nouveau modèle doit d'abord être ajouté à la liste des modèles du fournisseur NexusAPI et être disponible dans le groupe de la clé ; voir [changer de modèle](/fr/billing/models-pricing#change-model).
+- **Ne plus utiliser Magpie temporairement :** dans cette ligne, choisissez **Par défaut, sans magpie** (默认（不经 magpie）) pour utiliser le modèle par défaut de l'Agent.
+- **Couper complètement :** dans cette ligne, choisissez **Déconnecter magpie et restaurer la configuration** (断开 magpie（还原配置）) ; Magpie rétablit la configuration telle qu'elle était avant la connexion. Vous pouvez aussi désactiver l'interrupteur à droite de la ligne. Redémarrez ensuite l'outil et revenez au service d'origine.
 - **Changer de clé ou de groupe :** modifiez le fournisseur NexusAPI, collez la nouvelle clé et enregistrez, puis choisissez à nouveau le modèle comme ci-dessus.
 
 Pour changer de [modèle](/fr/billing/models-pricing#change-model) ou de [groupe/clé](/fr/guide/api-key#change-key), suivez les étapes dédiées. Configuration sans effet ? Consultez les [symptômes](/fr/faq/self-check#setup-not-applied).

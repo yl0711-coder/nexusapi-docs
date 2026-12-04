@@ -1,6 +1,6 @@
 ---
 title: "Cài đặt và cấu hình CodeBuddy"
-description: "Thêm mô hình tùy chỉnh trong CodeBuddy IDE hoặc dòng lệnh, điền địa chỉ giao diện đầy đủ và khóa, rồi gửi tin nhắn thử."
+description: "Thêm mô hình tùy chỉnh trong CodeBuddy IDE hoặc dòng lệnh, điền địa chỉ endpoint đầy đủ và khóa, rồi gửi tin nhắn thử."
 ---
 
 **Trang này thêm mô hình tùy chỉnh NexusAPI trong CodeBuddy.** CodeBuddy có hai dạng: IDE và dòng lệnh (CodeBuddy Code); cấu hình theo dạng bạn dùng. Tài khoản CodeBuddy và khóa NexusAPI là hai thứ khác nhau, không điền lẫn.
@@ -16,39 +16,45 @@ description: "Thêm mô hình tùy chỉnh trong CodeBuddy IDE hoặc dòng lệ
 Chỉ cài dạng bạn cần dùng:
 
 - **IDE:** mở [trang chính thức CodeBuddy](https://www.codebuddy.cn) tải bộ cài, cài theo hướng dẫn rồi khởi động.
-- **Dòng lệnh** (tài liệu chính thức còn gọi là WorkBuddy Code CLI): cần Node.js 18.20 trở lên; nếu chưa có, tải và cài bản LTS từ [trang Node.js](https://nodejs.org). Chạy các lệnh bên dưới trong terminal (Windows dùng PowerShell), cài xong mở lại terminal và tiếp tục khi thấy số phiên bản.
+- **Dòng lệnh:** cần Node.js 18.20 trở lên; nếu chưa có, tải và cài bản LTS từ [trang Node.js](https://nodejs.org). Chạy lệnh sau trong terminal (Windows dùng PowerShell):
 
 ```bash
 npm install -g @tencent-ai/codebuddy-code
+```
+
+Cài xong, đóng terminal rồi mở lại, chạy lệnh dưới đây và tiếp tục khi thấy số phiên bản:
+
+```bash
 codebuddy --version
 ```
 
 Nếu khi khởi động được yêu cầu đăng nhập, hãy đăng nhập bằng tài khoản CodeBuddy theo hướng dẫn, không điền khóa NexusAPI ở đây.
 
-
 ## 3. IDE: thêm mô hình tùy chỉnh
 
-Bấm ô chọn mô hình bên dưới bảng hội thoại (ô hiển thị `Auto` hoặc tên mô hình hiện tại), rồi bấm **Add custom model** (添加自定义模型). Trong cửa sổ Add model, chọn nhà cung cấp **Custom** (ở nhóm **Other** cuối danh sách) và điền theo bảng:
+Bấm ô chọn mô hình bên dưới bảng hội thoại (ô hiển thị **Auto** hoặc tên mô hình hiện tại), rồi bấm **Thêm mô hình tùy chỉnh** (添加自定义模型). Trong cửa sổ **Thêm mô hình** (添加模型) hiện ra, chọn nhà cung cấp **Custom** (ở nhóm **Other** cuối danh sách).
 
-![Ô chọn mô hình ở cuối bảng hội thoại và mục Add custom model khi mở rộng](/images/codebuddy/add-custom-model-entry.png)
+![Ô chọn mô hình ở cuối bảng hội thoại và mục «添加自定义模型» khi mở rộng](/images/codebuddy/add-custom-model-entry.png)
 
-![Cửa sổ Add model với Custom được chọn trong nhóm Other](/images/codebuddy/add-custom-model-custom-selected.png)
+![Cửa sổ «添加模型», nhà cung cấp chọn Custom trong nhóm Other](/images/codebuddy/add-custom-model-custom-selected.png)
+
+Điền theo bảng dưới:
 
 | Mục | Điền gì |
 | --- | --- |
-| Endpoint | `https://nexusapi.link/v1/chat/completions` |
+| Base URL | `https://nexusapi.link/v1/chat/completions` |
 | API Key | Khóa NexusAPI đầy đủ của bạn |
-| Tên mô hình | Tên mô hình đã sao chép ở bước 1 |
+| Tên mô hình (模型名称) | Tên mô hình đã sao chép ở bước 1 |
 
-**Endpoint phải điền địa chỉ đầy đủ**, có `/v1/chat/completions`; chỉ điền đến `/v1` sẽ gọi thất bại. Trong cài đặt nâng cao, tích gọi công cụ, nhập hình ảnh theo khả năng của mô hình; chưa chắc thì chỉ tích gọi công cụ trước. Bấm lưu, rồi trong ô chọn mô hình, chọn mô hình vừa thêm ở nhóm **Custom models**.
+**Base URL phải điền địa chỉ đầy đủ**, có `/v1/chat/completions`. Trong **Cài đặt nâng cao** (高级设置), tích gọi công cụ, nhập hình ảnh theo khả năng của mô hình; chưa chắc thì chỉ tích gọi công cụ trước. Bấm **Lưu** (保存), rồi trong ô chọn mô hình, chọn mô hình vừa thêm ở nhóm **Mô hình tùy chỉnh** (自定义模型).
 
 IDE cũng đọc `models.json` ở bước 4. Nếu không tìm thấy các nút ở trên, hãy sửa file cấu hình theo bước 4, kết quả như nhau.
 
 ## 4. Dòng lệnh: sửa models.json
 
-File cấu hình người dùng là `~/.codebuddy/models.json` (Windows: `%USERPROFILE%\.codebuddy\models.json`). Chưa có thì tạo mới; đã có thì sao lưu trước, rồi thêm mục dưới đây vào mảng `models` sẵn có, không ghi đè các mục cũ.
+File cấu hình người dùng là `~/.codebuddy/models.json` (Windows: `%USERPROFILE%\.codebuddy\models.json`). Chưa có thì tạo mới; đã có thì sao lưu trước, rồi thêm mục dưới đây vào mảng `models` sẵn có; nếu file cũ có `availableModels`, thêm cả tên mô hình vào đó. Không ghi đè các mục cũ.
 
-Dùng IDE thì không cần tìm thư mục: bấm **Open config file** (打开配置文件) trong ô chọn mô hình ở bước trước, file sẽ mở bằng trình soạn thảo mặc định.
+Dùng IDE thì không cần tìm thư mục: bấm **Mở file cấu hình** (打开配置文件) trong ô chọn mô hình ở bước trước, file sẽ mở bằng trình soạn thảo mặc định.
 
 <Tabs>
 <Tab title="Windows PowerShell">
@@ -87,14 +93,14 @@ Thay `YOUR_MODEL_ID` bằng tên mô hình đã sao chép ở bước 1, `YOUR_A
 }
 ```
 
-- `url` phải là địa chỉ giao diện đầy đủ, kết thúc bằng `/chat/completions`; chỉ viết đến `/v1` sẽ gọi thất bại.
+- `url` điền địa chỉ endpoint đầy đủ, kết thúc bằng `/chat/completions`.
 - Có `availableModels` thì chỉ hiện các mô hình được liệt kê; xóa mục này thì hiện tất cả mô hình.
 - `maxInputTokens`, `maxOutputTokens` giữ giá trị mẫu là được; không điền lớn hơn giới hạn của mô hình.
 - File chứa khóa đầy đủ, không đưa vào kho mã. Trên macOS / Linux có thể chạy `chmod 600 ~/.codebuddy/models.json` để chỉ mình bạn đọc được.
 
 Sau khi lưu, CodeBuddy tự tải lại, không cần khởi động lại.
 
-**Mô hình GPT đề xuất Responses (chỉ dòng lệnh):** thêm `"api": "openai-responses"` vào mục này và đổi `url` thành `https://nexusapi.link/v1`, phần còn lại giữ nguyên:
+**Muốn dùng mô hình GPT đề xuất Responses (chỉ dòng lệnh):** thêm một mục riêng, không sửa mục ở trên. Mục này phải có `"api": "openai-responses"`, và `url` chỉ điền đến `/v1`:
 
 ```json
 {
@@ -116,7 +122,7 @@ Sau khi lưu, CodeBuddy tự tải lại, không cần khởi động lại.
 }
 ```
 
-Muốn dùng cả hai loại mô hình, đặt cả hai mục vào cùng mảng `models` và ghi cả hai ID trong `availableModels`.
+Muốn dùng cả hai loại mô hình, đặt cả hai mục vào cùng mảng `models` và ghi cả hai tên mô hình vào `availableModels`.
 
 ## 5. Khởi động và kiểm tra
 
@@ -127,7 +133,7 @@ Gửi “Chỉ trả lời: kết nối thành công. Không sửa file.” Nh�
 
 ## 6. Lỗi hay gặp
 
-- **Báo không tìm thấy giao diện:** địa chỉ của mục thông thường chưa đầy đủ, thêm `/v1/chat/completions`; mục có `"api": "openai-responses"` chỉ điền đến `/v1`.
+- **Báo không tìm thấy endpoint:** mục không có `api` phải điền địa chỉ đầy đủ, thêm `/v1/chat/completions`; mục có `"api": "openai-responses"` chỉ điền đến `/v1`.
 - **Dòng lệnh không thấy mô hình:** `availableModels` không có `id` này, hoặc file không nằm trong thư mục người dùng. `.codebuddy/models.json` trong dự án có mức ưu tiên cao hơn và sẽ ghi đè cấu hình người dùng.
 - **Báo 401:** khóa không đầy đủ, có khoảng trắng hoặc đã bị tắt; sao chép lại khóa đầy đủ.
 - **Báo mô hình không tồn tại:** nhóm của khóa không có mô hình đó; sao chép lại tên mô hình theo nhóm hiện tại.
