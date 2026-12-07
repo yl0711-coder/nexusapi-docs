@@ -99,7 +99,7 @@ Authorization: Bearer YOUR_API_KEY
 
 ## 403 Forbidden
 
-如果錯誤原文包含 `This group does not allow /v1/messages dispatch`，先核對用戶端是否使用 Anthropic Messages，再到模型廣場按目前的金鑰分組核對模型，並參照[模型與協定](/developer/model-protocols)選擇相符的接入方式。如果用戶端只支援一種協定，請選擇支援該協定的模型與分組。已相符仍報錯時，將模型、分組、時間和請求 ID 提供給支援人員查核。
+如果錯誤原文包含 `This group does not allow /v1/messages dispatch`，先核對用戶端是否使用 Anthropic Messages，再到模型廣場按目前的金鑰分組核對模型，並參照[模型與協定](/zh-TW/developer/model-protocols)選擇相符的接入方式。如果用戶端只支援一種協定，請選擇支援該協定的模型與分組。已相符仍報錯時，將模型、分組、時間和請求 ID 提供給支援人員查核。
 
 若錯誤原文提到 IP 不在允許清單，先按 [IP 白名單教學](/zh-TW/guide/ip-whitelist)檢查；不要直接清空白名單或放行所有 IP。
 

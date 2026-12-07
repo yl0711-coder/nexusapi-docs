@@ -99,7 +99,7 @@ Authorization: Bearer YOUR_API_KEY
 
 ## 403 Forbidden
 
-エラーに `This group does not allow /v1/messages dispatch` が含まれる場合は、クライアントが Anthropic Messages を使っているか確認します。モデル一覧で API キーのグループを選び、モデルを確認して、[モデルとプロトコル](/developer/model-protocols)に従って対応する接続方式を選択します。クライアントが 1 種類のプロトコルにしか対応していない場合は、そのプロトコルをサポートするモデルとグループを選びます。組み合わせが正しいのにエラーが続く場合は、モデル、グループ、発生時刻、リクエスト ID をサポートに伝えます。
+エラーに `This group does not allow /v1/messages dispatch` が含まれる場合は、クライアントが Anthropic Messages を使っているか確認します。モデル一覧で API キーのグループを選び、モデルを確認して、[モデルとプロトコル](/ja/developer/model-protocols)に従って対応する接続方式を選択します。クライアントが 1 種類のプロトコルにしか対応していない場合は、そのプロトコルをサポートするモデルとグループを選びます。組み合わせが正しいのにエラーが続く場合は、モデル、グループ、発生時刻、リクエスト ID をサポートに伝えます。
 
 IP が許可されていないというエラーなら、まず[IP ホワイトリスト設定](/ja/guide/ip-whitelist)を確認してください。単にリストを空にしたり、すべての IP を許可したりしないでください。
 
