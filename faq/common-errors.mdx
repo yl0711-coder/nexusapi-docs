@@ -27,6 +27,9 @@ description: "NexusAPI：API 调用常见问题"
 
 ## 400 Bad Request / 参数不兼容
 
+- 看到 `requires adaptive thinking` 或 `thinking.type.enabled` 不受支持时，先确认 Claude 客户端使用的接入方式。自己写程序的，按[参数错误对照](#param-errors)里的 Claude 思考参数改法处理。
+- 看到 `does not support reasoning effort` 时，把推理强度改为报错列出的值。想用默认强度时，按[参数错误对照](#param-errors)检查对应参数。
+
 错误原文里提到了具体参数名，按下方[参数错误对照](#param-errors)修改。
 
 用 Claude 模型时，错误原文提到 `temperature` 或 `adaptive thinking`，用的又是现成软件：多半是软件在用 OpenAI 格式调用 Claude。改用 Claude 原生接入，按[Claude Code 教程](/tools/claude-code)配置；用 Magpie 的，补填 Anthropic 兼容地址，见[Magpie 教程](/tools/magpie)，再开新会话测试。
@@ -60,6 +63,8 @@ description: "NexusAPI：API 调用常见问题"
 | 错误原文里有 | 怎么改 |
 | --- | --- |
 | `adaptive thinking`、`thinking.type.enabled` is not supported | 新模型不再接受 `budget_tokens` 式思考参数。去掉 `thinking`，或改成 `{"type":"adaptive"}`，思考强度用 `output_config.effort` 设置；不要新旧写法混用 |
+| `thinking.adaptive.display: Input should be` | 把 `thinking.display` 改为 `"summarized"`（返回思考摘要）或 `"omitted"`（省略思考文本），也可以删掉 `display` 使用模型默认值。修改后用简短请求验证。 |
+| `tool_choice requires a non-empty tools list` | 如果请求要调用工具，在 `tools` 里提供工具定义，并确认 `tool_choice` 选的工具在列表里。如果不需要工具，删掉 `tool_choice`。用简短请求验证。 |
 | `temperature` is deprecated、non-default temperature | 对新 Claude 模型删掉 `temperature`、`top_p`、`top_k`，不要改成其他数值 |
 | `maximum allowed number of output tokens` | `max_tokens` 超过模型输出上限，调小。思考内容也计入 `max_tokens` |
 | `text content blocks must be non-empty` | 历史消息里有空文本块。发送前删掉空的 `text` 块，整条消息为空就去掉；思考块原样保留 |
@@ -74,6 +79,7 @@ description: "NexusAPI：API 调用常见问题"
 | --- | --- |
 | `Invalid value: 'ultra'`、`does not support reasoning effort` | 推理强度填了这个模型不支持的值。改成报错里列出的取值，例如 `high` 或 `xhigh`；想关闭推理但模型不支持 `none` 时，删掉这个参数，按默认强度运行。Codex 检查 `~/.codex/config.toml` 的 `model_reasoning_effort` |
 | `max_output_tokens` must be at most | 输出上限超过模型允许值，调小到报错给出的数值以内 |
+| `Invalid schema for response_format` + `required is required` / `additionalProperties` | 检查报错指出的对象层级。将 `properties` 的所有键列入 `required`，并设置 `additionalProperties: false`。嵌套对象也按同样规则检查。用简短请求验证返回的 JSON。 |
 | `Supported values are: 'low', 'high', 'auto'`（图片 `detail`） | 图片 `detail` 改成报错里列出的取值之一；不确定就不传，不要传空字符串 |
 | `Unknown parameter: 'input[...]...'` | 请求里带了接口不认识的字段，常见于程序自己加的内部标记。发送前去掉这些字段，只保留官方字段；不要整个删掉 `input` |
 
@@ -96,6 +102,8 @@ Authorization: Bearer YOUR_API_KEY
 </Accordion>
 
 ## 403 Forbidden
+
+如果错误原文包含 `This group does not allow /v1/messages dispatch`，先核对客户端是否使用 Anthropic Messages，再到模型广场按当前密钥分组核对模型，并参照[模型与协议](/developer/model-protocols)选择匹配的接入方式。客户端只支持一种协议时，选择支持该协议的模型和分组。已经匹配仍报错时，把模型、分组、时间和请求 ID 发给支持人员核查。
 
 如果错误原文提到 IP 不在允许列表，先按 [IP 白名单教程](/guide/ip-whitelist)检查；不要直接清空白名单或放行所有 IP。
 
@@ -126,6 +134,10 @@ Authorization: Bearer YOUR_API_KEY
 
 </Accordion>
 
+## 413
+
+若看到 `413` 且原文提示请求体过大，先缩短输入或减少单次附件，再试一次。图片尺寸或数量超限时，见[参数错误对照](#param-errors)里的 `413` 条目。
+
 ## 429 Too Many Requests
 
 等正在进行的请求结束，暂停其他同时调用的程序，再试一次。仍报错就联系客服。
@@ -141,6 +153,8 @@ Authorization: Bearer YOUR_API_KEY
 </Accordion>
 
 ## 500、502、503、504 或 524
+
+如果原文明确提示 `thinking.type.enabled` 不受支持，或 `maximum allowed number of output tokens`，先按[参数错误对照](#param-errors)修改，再用简短请求验证。
 
 先保存报错。等 10～30 秒后只试一次；仍失败就联系客服。若同时出现 `not implemented`，按本页第一项处理。
 

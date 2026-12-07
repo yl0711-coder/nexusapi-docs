@@ -25,6 +25,9 @@ Khi cần hỗ trợ, gửi ví dụ đã che thông tin, tên mô hình và Req
 
 ## 400 Bad Request / tham số không tương thích
 
+- Nếu thấy `requires adaptive thinking` hoặc lỗi cho biết `thinking.type.enabled` không được hỗ trợ, hãy kiểm tra cách ứng dụng kết nối với Claude. Nếu tự viết chương trình gửi yêu cầu, hãy xem mục tham số suy nghĩ của Claude trong [bảng đối chiếu lỗi tham số](#param-errors).
+- Nếu thấy `does not support reasoning effort`, hãy chọn một giá trị được liệt kê trong lỗi. Để dùng mức mặc định, hãy kiểm tra tham số tương ứng trong [bảng đối chiếu lỗi tham số](#param-errors).
+
 Nếu nội dung lỗi nêu tên tham số cụ thể, hãy sửa theo [bảng đối chiếu lỗi tham số](#param-errors) bên dưới.
 
 Khi dùng mô hình Claude mà nội dung lỗi nhắc đến `temperature` hoặc `adaptive thinking` và bạn dùng phần mềm có sẵn: nhiều khả năng phần mềm đang gọi Claude bằng định dạng OpenAI. Hãy chuyển sang kết nối Claude gốc, cấu hình theo [hướng dẫn Claude Code](/vi/tools/claude-code); nếu dùng Magpie, điền thêm địa chỉ ở tab Tương thích Anthropic (Anthropic 兼容), xem [hướng dẫn Magpie](/vi/tools/magpie), rồi mở hội thoại mới để thử.
@@ -56,6 +59,8 @@ Sau khi điều chỉnh cấu hình, hãy thực hiện một kiểm tra ngắn 
 | Nội dung lỗi có | Cách sửa |
 | --- | --- |
 | `adaptive thinking`, `thinking.type.enabled` is not supported | Mô hình mới không còn nhận tham số suy nghĩ kiểu `budget_tokens`. Bỏ `thinking`, hoặc đổi thành `{"type":"adaptive"}`, mức độ suy nghĩ đặt bằng `output_config.effort`; không trộn cách viết cũ và mới |
+| `thinking.adaptive.display: Input should be` | Đặt `thinking.display` thành `"summarized"` để nhận bản tóm tắt suy luận hoặc `"omitted"` để ẩn văn bản suy luận. Xóa `display` để dùng giá trị mặc định của mô hình. Kiểm tra bằng một yêu cầu ngắn. |
+| `tool_choice requires a non-empty tools list` | Nếu yêu cầu dùng công cụ, hãy khai báo công cụ trong `tools` và kiểm tra công cụ được chọn bằng `tool_choice` có trong danh sách. Nếu không cần công cụ, hãy bỏ `tool_choice`. Kiểm tra bằng một yêu cầu ngắn. |
 | `temperature` is deprecated, non-default temperature | Với mô hình Claude mới, xóa `temperature`, `top_p`, `top_k`, không đổi sang giá trị khác |
 | `maximum allowed number of output tokens` | `max_tokens` vượt giới hạn đầu ra của mô hình, hãy giảm xuống. Nội dung suy nghĩ cũng tính vào `max_tokens` |
 | `text content blocks must be non-empty` | Lịch sử có khối văn bản rỗng. Trước khi gửi, xóa các khối `text` rỗng, tin nhắn rỗng hoàn toàn thì bỏ đi; giữ nguyên các khối suy nghĩ |
@@ -70,6 +75,7 @@ Sau khi điều chỉnh cấu hình, hãy thực hiện một kiểm tra ngắn 
 | --- | --- |
 | `Invalid value: 'ultra'`, `does not support reasoning effort` | Mức độ suy luận được điền giá trị mà mô hình này không hỗ trợ. Đổi thành một giá trị được liệt kê trong lỗi, ví dụ `high` hoặc `xhigh`; nếu muốn tắt suy luận nhưng mô hình không hỗ trợ `none`, hãy bỏ tham số này để dùng mức mặc định. Với Codex, kiểm tra `model_reasoning_effort` trong `~/.codex/config.toml` |
 | `max_output_tokens` must be at most | Giới hạn đầu ra vượt mức mô hình cho phép, giảm xuống trong phạm vi con số mà lỗi đưa ra |
+| `Invalid schema for response_format` + `required is required` / `additionalProperties` | Kiểm tra đối tượng được nêu trong lỗi. Liệt kê mọi khóa của `properties` trong `required` và đặt `additionalProperties: false`. Kiểm tra các đối tượng lồng nhau theo cùng quy tắc. Dùng một yêu cầu ngắn để kiểm tra JSON trả về. |
 | `Supported values are: 'low', 'high', 'auto'` (`detail` của ảnh) | `detail` của ảnh chỉ điền một trong các giá trị được liệt kê trong lỗi; không chắc thì không truyền, đừng truyền chuỗi rỗng |
 | `Unknown parameter: 'input[...]...'` | Yêu cầu có trường mà giao diện không nhận ra, thường là các nhãn nội bộ do chương trình tự thêm. Xóa các trường này trước khi gửi, chỉ giữ trường chính thức; đừng xóa toàn bộ `input` |
 
@@ -92,6 +98,8 @@ Sao chép lại khóa từ console và kiểm tra URL yêu cầu. Không gửi t
 </Accordion>
 
 ## 403 Forbidden
+
+Nếu lỗi chứa `This group does not allow /v1/messages dispatch`, hãy kiểm tra xem ứng dụng có dùng Anthropic Messages hay không. Chọn nhóm của khóa API trong danh mục, kiểm tra mô hình rồi chọn giao thức tương ứng trong [Mô hình và giao thức](/vi/developer/model-protocols). Nếu ứng dụng chỉ hỗ trợ một giao thức, hãy chọn mô hình và nhóm tương thích. Nếu vẫn lỗi khi đã chọn đúng, hãy gửi cho bộ phận hỗ trợ tên mô hình, nhóm, thời điểm và ID yêu cầu.
 
 Nếu lỗi báo IP không được phép, trước tiên xem [hướng dẫn danh sách trắng IP](/vi/guide/ip-whitelist). Đừng chỉ xóa danh sách hoặc cho phép mọi IP để hết lỗi.
 
@@ -122,6 +130,10 @@ Mô hình không khả dụng thường không phải 404. Mô hình không thu�
 
 </Accordion>
 
+## 413
+
+Nếu lỗi `413` cho biết phần thân yêu cầu quá lớn, hãy rút ngắn đầu vào hoặc gửi ít tệp đính kèm hơn mỗi lần rồi thử lại. Với giới hạn kích thước hoặc số lượng ảnh, xem mục `413` trong [bảng đối chiếu lỗi tham số](#param-errors).
+
 ## 429 Too Many Requests
 
 Chờ yêu cầu hiện tại xong, giảm tác vụ đồng thời rồi thử một lần. Vẫn lỗi thì liên hệ hỗ trợ.
@@ -137,6 +149,8 @@ Chờ yêu cầu hiện tại xong, giảm tác vụ đồng thời rồi thử 
 </Accordion>
 
 ## 500, 502, 503, 504 hoặc 524
+
+Nếu lỗi nói rõ `thinking.type.enabled` không được hỗ trợ hoặc có cụm `maximum allowed number of output tokens`, hãy sửa theo [bảng đối chiếu lỗi tham số](#param-errors) và kiểm tra bằng yêu cầu ngắn.
 
 Lưu lỗi, chờ 10–30 giây rồi thử một lần. Vẫn lỗi thì hỏi hỗ trợ. Nếu có `not implemented`, xem mục đầu trang.
 

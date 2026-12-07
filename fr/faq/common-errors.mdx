@@ -25,6 +25,9 @@ Pour le support, fournissez un exemple expurgé, le modèle et l'identifiant de 
 
 ## 400 Bad Request / paramètres incompatibles
 
+- Si vous voyez `requires adaptive thinking` ou si `thinking.type.enabled` est signalé comme incompatible, vérifiez le mode de connexion de votre client Claude. Si vous envoyez les requêtes depuis votre propre code, suivez les indications pour Claude dans le [tableau des erreurs de paramètres](#param-errors).
+- Si vous voyez `does not support reasoning effort`, choisissez une valeur indiquée dans l'erreur. Pour utiliser l'intensité par défaut, vérifiez le réglage correspondant dans le [tableau des erreurs de paramètres](#param-errors).
+
 Si le message d'erreur cite un nom de paramètre précis, corrigez-le à l'aide du [tableau des erreurs de paramètres](#param-errors) ci-dessous.
 
 Avec un modèle Claude, si le message d'erreur mentionne `temperature` ou `adaptive thinking` et que vous utilisez une application prête à l'emploi, elle appelle très probablement Claude au format OpenAI. Passez à un accès Claude natif en suivant le [guide Claude Code](/fr/tools/claude-code) ; avec Magpie, renseignez l'adresse compatible Anthropic comme indiqué dans le [guide Magpie](/fr/tools/magpie), puis testez dans une nouvelle session.
@@ -56,6 +59,8 @@ Après avoir corrigé la cause probable, faites une requête minimale pour véri
 | Le message d'erreur contient | Correction |
 | --- | --- |
 | `adaptive thinking`, `thinking.type.enabled` is not supported | Les nouveaux modèles n'acceptent plus les paramètres de réflexion de type `budget_tokens`. Supprimez `thinking` ou remplacez-le par `{"type":"adaptive"}`, et réglez l'intensité de réflexion avec `output_config.effort` ; ne mélangez pas l'ancienne et la nouvelle syntaxe |
+| `thinking.adaptive.display: Input should be` | Réglez `thinking.display` sur `"summarized"` pour obtenir un résumé de la réflexion ou sur `"omitted"` pour masquer le texte de réflexion. Supprimez `display` pour utiliser la valeur par défaut du modèle. Vérifiez avec une requête courte. |
+| `tool_choice requires a non-empty tools list` | Si la requête utilise des outils, définissez-les dans `tools` et vérifiez que celui choisi par `tool_choice` figure dans la liste. Si aucun outil n'est nécessaire, retirez `tool_choice`. Vérifiez avec une requête courte. |
 | `temperature` is deprecated, non-default temperature | Pour les nouveaux modèles Claude, supprimez `temperature`, `top_p` et `top_k` au lieu de leur donner une autre valeur |
 | `maximum allowed number of output tokens` | `max_tokens` dépasse la limite de sortie du modèle : réduisez-le. Le contenu de réflexion compte aussi dans `max_tokens` |
 | `text content blocks must be non-empty` | L'historique contient un bloc de texte vide. Avant l'envoi, supprimez les blocs `text` vides et retirez les messages entièrement vides ; conservez les blocs de réflexion tels quels |
@@ -70,6 +75,7 @@ Après avoir corrigé la cause probable, faites une requête minimale pour véri
 | --- | --- |
 | `Invalid value: 'ultra'`, `does not support reasoning effort` | L'intensité de raisonnement a une valeur que ce modèle ne prend pas en charge. Utilisez l'une des valeurs indiquées dans l'erreur, par exemple `high` ou `xhigh` ; si vous voulez désactiver le raisonnement mais que le modèle ne prend pas en charge `none`, retirez le paramètre pour utiliser l'intensité par défaut. Dans Codex, vérifiez `model_reasoning_effort` dans `~/.codex/config.toml` |
 | `max_output_tokens` must be at most | La limite de sortie dépasse la valeur autorisée par le modèle : réduisez-la sous la valeur indiquée dans l'erreur |
+| `Invalid schema for response_format` + `required is required` / `additionalProperties` | Vérifiez l'objet indiqué dans l'erreur. Ajoutez toutes les clés de `properties` à `required` et définissez `additionalProperties: false`. Faites de même pour les objets imbriqués. Vérifiez le JSON renvoyé avec une requête courte. |
 | `Supported values are: 'low', 'high', 'auto'` (image `detail`) | Pour le `detail` d'une image, utilisez une des valeurs listées dans l'erreur ; en cas de doute, ne l'envoyez pas, et n'envoyez jamais de chaîne vide |
 | `Unknown parameter: 'input[...]...'` | La requête contient des champs que l'interface ne reconnaît pas, souvent des marqueurs internes ajoutés par votre programme. Retirez-les avant l'envoi et ne gardez que les champs officiels ; ne supprimez pas tout `input` |
 
@@ -92,6 +98,8 @@ Recopiez la clé depuis la console et vérifiez l'URL. Ne donnez pas sa valeur c
 </Accordion>
 
 ## 403 Forbidden
+
+Si l'erreur contient `This group does not allow /v1/messages dispatch`, vérifiez si votre client utilise Anthropic Messages. Sélectionnez le groupe de votre clé API dans le catalogue et vérifiez le modèle, puis choisissez le protocole correspondant dans [Modèles et protocoles](/fr/developer/model-protocols). Si votre client ne gère qu'un protocole, choisissez un modèle et un groupe compatibles. Si l'erreur persiste avec la bonne combinaison, communiquez au support le modèle, le groupe, l'heure et l'identifiant de la requête.
 
 Si l'erreur indique une IP non autorisée, consultez d'abord le [guide de la liste blanche IP](/fr/guide/ip-whitelist). Ne videz pas simplement la liste et n'autorisez pas toutes les IP.
 
@@ -122,6 +130,10 @@ Un modèle indisponible n'est généralement pas une 404. Un modèle absent du g
 
 </Accordion>
 
+## 413
+
+Si `413` signale un corps de requête trop volumineux, raccourcissez l'entrée ou réduisez le nombre de pièces jointes par requête avant de réessayer. Pour la taille ou le nombre d'images, consultez l'entrée `413` du [tableau des erreurs de paramètres](#param-errors).
+
 ## 429 Too Many Requests
 
 Attendez la fin des requêtes, réduisez les tâches simultanées et essayez une fois. Sinon, contactez le support.
@@ -137,6 +149,8 @@ Une 429 peut venir d'une limite de débit ou du modèle. `Concurrency limit exce
 </Accordion>
 
 ## 500, 502, 503, 504 ou 524
+
+Si l'erreur indique que `thinking.type.enabled` est incompatible ou contient `maximum allowed number of output tokens`, corrigez le paramètre à l'aide du [tableau des erreurs de paramètres](#param-errors). Vérifiez avec une requête courte.
 
 Conservez l'erreur, attendez 10–30 secondes et essayez une fois. Si elle persiste, contactez le support. Pour `not implemented`, suivez la première rubrique.
 

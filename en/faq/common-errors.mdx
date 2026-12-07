@@ -25,6 +25,9 @@ When asking for help, provide a redacted request example, model name, and Reques
 
 ## 400 Bad Request / incompatible parameters
 
+- If you see `requires adaptive thinking` or an unsupported `thinking.type.enabled`, check how your Claude client connects. If you send requests from your own code, follow the Claude thinking guidance in the [parameter error reference](#param-errors).
+- If you see `does not support reasoning effort`, choose one of the values listed in the error. To use the default effort, check the relevant setting in the [parameter error reference](#param-errors).
+
 If the error text names a specific parameter, fix it using the [parameter error reference](#param-errors) below.
 
 With a Claude model, if the error text mentions `temperature` or `adaptive thinking` and you use a ready-made app, the app is most likely calling Claude in OpenAI format. Connect to Claude in its native Anthropic format instead, following the [Claude Code guide](/en/tools/claude-code). If you use Magpie, add the Anthropic Compatible URL as described in the [Magpie guide](/en/tools/magpie), then test in a new session.
@@ -58,6 +61,8 @@ After correcting the likely cause, send one minimal request to verify it.
 | Error text contains | How to fix |
 | --- | --- |
 | `adaptive thinking`, `thinking.type.enabled` is not supported | Newer models no longer accept `budget_tokens`-style thinking parameters. Remove `thinking` or change it to `{"type":"adaptive"}`, and set thinking effort with `output_config.effort`. Do not mix the old and new forms |
+| `thinking.adaptive.display: Input should be` | Set `thinking.display` to `"summarized"` for a thinking summary or `"omitted"` to omit thinking text. Remove `display` to use the model default. Verify with a short request. |
+| `tool_choice requires a non-empty tools list` | For tool calls, define the tools in `tools` and make sure any tool selected by `tool_choice` is in the list. If the request needs no tools, remove `tool_choice`. Verify with a short request. |
 | `temperature` is deprecated, non-default temperature | For newer Claude models, remove `temperature`, `top_p` and `top_k`; do not change them to other values |
 | `maximum allowed number of output tokens` | `max_tokens` exceeds the model's output limit; lower it. Thinking content also counts toward `max_tokens` |
 | `text content blocks must be non-empty` | The history contains an empty text block. Before sending, remove empty `text` blocks and drop messages that are entirely empty; keep thinking blocks unchanged |
@@ -72,6 +77,7 @@ After correcting the likely cause, send one minimal request to verify it.
 | --- | --- |
 | `Invalid value: 'ultra'`, `does not support reasoning effort` | The reasoning effort is set to a value this model does not support. Change it to one of the values listed in the error, such as `high` or `xhigh`; if you want reasoning off but the model does not support `none`, omit the parameter to use the default effort. In Codex, check `model_reasoning_effort` in `~/.codex/config.toml` |
 | `max_output_tokens` must be at most | The output limit exceeds what the model allows; lower it to within the value given in the error |
+| `Invalid schema for response_format` + `required is required` / `additionalProperties` | Check the object named in the error. List every key from `properties` in `required` and set `additionalProperties: false`. Apply the same checks to nested objects. Verify the returned JSON with a short request. |
 | `Supported values are: 'low', 'high', 'auto'` (image `detail`) | Set image `detail` to one of the values listed in the error; if unsure, omit it. Do not send an empty string |
 | `Unknown parameter: 'input[...]...'` | The request contains fields the endpoint does not recognize, often internal markers added by your own program. Remove these fields before sending and keep only official fields; do not delete the whole `input` |
 
@@ -94,6 +100,8 @@ Copy the key again from the console and confirm the request URL. Do not send the
 </Accordion>
 
 ## 403 Forbidden
+
+If the error includes `This group does not allow /v1/messages dispatch`, check whether your client uses Anthropic Messages. Select your API key's group in the model catalog, verify the model, and use the matching protocol in [Models and protocols](/en/developer/model-protocols). If your client supports only one protocol, pick a model and group that support it. If the combination matches and the error persists, send support the model, group, time, and request ID.
 
 If the error says your IP is not allowed, check the [IP whitelist guide](/en/guide/ip-whitelist) first. Do not simply clear the whitelist or allow every IP.
 
@@ -124,6 +132,10 @@ An unavailable model is not normally a 404. A model outside the key’s group, a
 
 </Accordion>
 
+## 413
+
+If `413` says the request body is too large, shorten the input or send fewer attachments per request before trying again. For image size or count limits, see the `413` entry in the [parameter error reference](#param-errors).
+
 ## 429 Too Many Requests
 
 Wait for current requests to finish, reduce simultaneous tasks and try once. Contact support if it persists.
@@ -139,6 +151,8 @@ Wait for current requests to finish, reduce simultaneous tasks and try once. Con
 </Accordion>
 
 ## 500, 502, 503, 504, or 524
+
+If the error explicitly says that `thinking.type.enabled` is unsupported or mentions the `maximum allowed number of output tokens`, follow the [parameter error reference](#param-errors) and verify with a short request.
 
 Save the error, wait 10–30 seconds and try once. Contact support if it persists. For `not implemented`, follow the first item on this page.
 

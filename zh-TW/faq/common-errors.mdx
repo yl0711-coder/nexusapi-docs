@@ -25,6 +25,9 @@ description: "診斷 NexusAPI 常見的用戶端、協定、請求與計費錯�
 
 ## 400 Bad Request／參數不相容
 
+- 看到 `requires adaptive thinking` 或 `thinking.type.enabled` 不受支援時，請先確認 Claude 用戶端使用的接入方式。自行開發程式時，依[參數錯誤對照](#param-errors)中的 Claude 思考參數說明調整。
+- 看到 `does not support reasoning effort` 時，請將推理強度改為錯誤訊息列出的值。若要使用預設強度，依[參數錯誤對照](#param-errors)檢查對應參數。
+
 錯誤原文提到了具體參數名稱時，依下方[參數錯誤對照](#param-errors)修改。
 
 使用 Claude 模型時，錯誤原文提到 `temperature` 或 `adaptive thinking`，用的又是現成軟體：多半是軟體在用 OpenAI 格式呼叫 Claude。改用 Claude 原生接入，依 [Claude Code 教學](/zh-TW/tools/claude-code)設定；使用 Magpie 的，在「Anthropic 兼容」標籤補填位址，見 [Magpie 教學](/zh-TW/tools/magpie)，再開新對話測試。
@@ -56,6 +59,8 @@ description: "診斷 NexusAPI 常見的用戶端、協定、請求與計費錯�
 | 錯誤原文裡有 | 怎麼改 |
 | --- | --- |
 | `adaptive thinking`、`thinking.type.enabled` is not supported | 新模型不再接受 `budget_tokens` 式思考參數。拿掉 `thinking`，或改成 `{"type":"adaptive"}`，思考強度用 `output_config.effort` 設定；不要新舊寫法混用 |
+| `thinking.adaptive.display: Input should be` | 把 `thinking.display` 改為 `"summarized"`（傳回思考摘要）或 `"omitted"`（省略思考文字），也可以移除 `display` 以使用模型預設值。修改後用簡短請求驗證。 |
+| `tool_choice requires a non-empty tools list` | 如果請求需要呼叫工具，在 `tools` 裡提供工具定義，並確認 `tool_choice` 選的工具在清單中。如果不需要工具，移除 `tool_choice`。用簡短請求驗證。 |
 | `temperature` is deprecated、non-default temperature | 對新 Claude 模型刪掉 `temperature`、`top_p`、`top_k`，不要改成其他數值 |
 | `maximum allowed number of output tokens` | `max_tokens` 超過模型輸出上限，請調小。思考內容也計入 `max_tokens` |
 | `text content blocks must be non-empty` | 歷史訊息裡有空文字區塊。送出前刪掉空的 `text` 區塊，整則訊息為空就移除；思考區塊原樣保留 |
@@ -70,6 +75,7 @@ description: "診斷 NexusAPI 常見的用戶端、協定、請求與計費錯�
 | --- | --- |
 | `Invalid value: 'ultra'`、`does not support reasoning effort` | 推理強度填了這個模型不支援的值。改成錯誤訊息裡列出的值，例如 `high` 或 `xhigh`；想關閉推理但模型不支援 `none` 時，刪掉這個參數，按預設強度執行。Codex 檢查 `~/.codex/config.toml` 的 `model_reasoning_effort` |
 | `max_output_tokens` must be at most | 輸出上限超過模型允許值，調小到錯誤訊息給出的數值以內 |
+| `Invalid schema for response_format` + `required is required` / `additionalProperties` | 檢查錯誤指出的物件層級。將 `properties` 的所有鍵列入 `required`，並設定 `additionalProperties: false`。巢狀物件也按相同規則檢查。用簡短請求驗證傳回的 JSON。 |
 | `Supported values are: 'low', 'high', 'auto'`（圖片 `detail`） | 圖片 `detail` 改成報錯裡列出的取值之一；不確定就不傳，不要傳空字串 |
 | `Unknown parameter: 'input[...]...'` | 請求裡帶了介面不認得的欄位，常見於程式自己加的內部標記。送出前移除這些欄位，只保留官方欄位；不要整個刪掉 `input` |
 
@@ -92,6 +98,8 @@ Authorization: Bearer YOUR_API_KEY
 </Accordion>
 
 ## 403 Forbidden
+
+如果錯誤原文包含 `This group does not allow /v1/messages dispatch`，先核對用戶端是否使用 Anthropic Messages，再到模型廣場按目前的金鑰分組核對模型，並參照[模型與協定](/zh-TW/developer/model-protocols)選擇相符的接入方式。如果用戶端只支援一種協定，請選擇支援該協定的模型與分組。已相符仍報錯時，將模型、分組、時間和請求 ID 提供給支援人員查核。
 
 若錯誤原文提到 IP 不在允許清單，先按 [IP 白名單教學](/zh-TW/guide/ip-whitelist)檢查；不要直接清空白名單或放行所有 IP。
 
@@ -122,6 +130,10 @@ Authorization: Bearer YOUR_API_KEY
 
 </Accordion>
 
+## 413
+
+若看到 `413` 且原文提示請求主體過大，先縮短輸入或減少單次附件，再試一次。圖片尺寸或數量超限時，見[參數錯誤對照](#param-errors)的 `413` 項目。
+
 ## 429 Too Many Requests
 
 等目前請求結束，減少同時執行的程式再試一次，仍失敗就找客服。
@@ -137,6 +149,8 @@ Authorization: Bearer YOUR_API_KEY
 </Accordion>
 
 ## 500、502、503、504 或 524
+
+如果原文明確提示 `thinking.type.enabled` 不受支援，或 `maximum allowed number of output tokens`，先依[參數錯誤對照](#param-errors)修改，再用簡短請求驗證。
 
 等 10～30 秒只試一次，仍失敗就聯絡客服。包含 `not implemented` 時按本頁第一項處理。
 
