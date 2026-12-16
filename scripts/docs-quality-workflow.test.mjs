@@ -64,3 +64,4 @@ test('triggers, quality gates, check name and deployment boundary stay intact', 
 });
 
 // Isolated PR concurrency acceptance: a, revision 1.
+// Isolated PR concurrency acceptance: a, revision 2.
