@@ -25,6 +25,9 @@ description: "NexusAPI で発生しやすいクライアント、プロトコル
 
 ## 400 Bad Request／パラメーター非互換
 
+- `requires adaptive thinking` と表示されるか、`thinking.type.enabled` が非対応と表示された場合は、Claude クライアントの接続方式を確認します。自作プログラムの場合は、[パラメーターエラー対照表](#param-errors)の Claude の思考設定を確認します。
+- `does not support reasoning effort` と表示された場合は、エラーに記載された値を選びます。既定の強さを使う場合は、[パラメーターエラー対照表](#param-errors)で該当する設定を確認します。
+
 エラー原文に具体的なパラメーター名が出ている場合は、下の[パラメーターエラー対照表](#param-errors)に従って修正します。
 
 Claude モデルでエラー原文に `temperature` または `adaptive thinking` が含まれ、既製のソフトを使っている場合、多くはソフトが OpenAI 形式で Claude を呼び出しています。Claude のネイティブ接続に切り替え、[Claude Code ガイド](/ja/tools/claude-code)に従って設定します。Magpie の場合は Anthropic 互換（Anthropic 兼容）タブのアドレスを追加入力し（[Magpie ガイド](/ja/tools/magpie)参照）、新しい会話でテストします。
@@ -56,6 +59,8 @@ Claude モデルでエラー原文に `temperature` または `adaptive thinking
 | エラー原文に含まれる語 | 修正方法 |
 | --- | --- |
 | `adaptive thinking`、`thinking.type.enabled` is not supported | 新しいモデルは `budget_tokens` 形式の思考パラメーターを受け付けません。`thinking` を削除するか `{"type":"adaptive"}` に変更し、思考の強さは `output_config.effort` で設定します。新旧の書き方を混在させないでください |
+| `thinking.adaptive.display: Input should be` | `thinking.display` を `"summarized"`（思考の要約を返す）または `"omitted"`（思考テキストを省略する）に設定します。モデルの既定値を使う場合は `display` を削除します。変更後は短いリクエストで確認します。 |
+| `tool_choice requires a non-empty tools list` | ツールを使う場合は `tools` に定義を追加し、`tool_choice` で指定したツールが一覧にあることを確認します。ツールが不要なら `tool_choice` を削除します。短いリクエストで確認します。 |
 | `temperature` is deprecated、non-default temperature | 新しい Claude モデルでは `temperature`、`top_p`、`top_k` を削除します。別の値に変えないでください |
 | `maximum allowed number of output tokens` | `max_tokens` がモデルの出力上限を超えています。小さくしてください。思考内容も `max_tokens` に含まれます |
 | `text content blocks must be non-empty` | 履歴に空のテキストブロックがあります。送信前に空の `text` ブロックを削除し、メッセージ全体が空ならそのメッセージを除きます。思考ブロックはそのまま残します |
@@ -70,6 +75,7 @@ Claude モデルでエラー原文に `temperature` または `adaptive thinking
 | --- | --- |
 | `Invalid value: 'ultra'`、`does not support reasoning effort` | 推論の強さにこのモデルが対応していない値が指定されています。エラーに示された値（例：`high` や `xhigh`）に変更します。推論を無効にしたいがモデルが `none` に対応していない場合は、このパラメーターを削除して既定の強さで実行します。Codex では `~/.codex/config.toml` の `model_reasoning_effort` を確認します |
 | `max_output_tokens` must be at most | 出力上限がモデルの許容値を超えています。エラーに示された数値以内に小さくします |
+| `Invalid schema for response_format` + `required is required` / `additionalProperties` | エラーが指すオブジェクトを確認します。`properties` のすべてのキーを `required` に列挙し、`additionalProperties: false` を設定します。入れ子のオブジェクトも同様に確認し、短いリクエストで返された JSON を確認します。 |
 | `Supported values are: 'low', 'high', 'auto'`（画像の `detail`） | 画像の `detail` はエラーに列挙された値のいずれかにします。不明なら送らず、空文字列も送らないでください |
 | `Unknown parameter: 'input[...]...'` | インターフェースが認識しないフィールドがリクエストに含まれています。多くはプログラムが独自に付けた内部マーカーです。送信前にそれらを削除し、公式フィールドだけを残します。`input` 全体は削除しないでください |
 
@@ -92,6 +98,8 @@ Authorization: Bearer YOUR_API_KEY
 </Accordion>
 
 ## 403 Forbidden
+
+エラーに `This group does not allow /v1/messages dispatch` が含まれる場合は、クライアントが Anthropic Messages を使っているか確認します。モデル一覧で API キーのグループを選び、モデルを確認して、[モデルとプロトコル](/ja/developer/model-protocols)に従って対応する接続方式を選択します。クライアントが 1 種類のプロトコルにしか対応していない場合は、そのプロトコルをサポートするモデルとグループを選びます。組み合わせが正しいのにエラーが続く場合は、モデル、グループ、発生時刻、リクエスト ID をサポートに伝えます。
 
 IP が許可されていないというエラーなら、まず[IP ホワイトリスト設定](/ja/guide/ip-whitelist)を確認してください。単にリストを空にしたり、すべての IP を許可したりしないでください。
 
@@ -122,6 +130,10 @@ URL のルールはツールごとに異なります。[ツールガイド](/ja/
 
 </Accordion>
 
+## 413
+
+`413` がリクエスト本文のサイズ超過を示す場合は、入力を短くするか、1 回の添付数を減らしてから再試行します。画像のサイズや枚数が上限を超えた場合は、[パラメーターエラー対照表](#param-errors)の `413` を確認します。
+
 ## 429 Too Many Requests
 
 実行中の処理を待ち、同時タスクを減らして一度試します。続くならサポートへ。
@@ -137,6 +149,8 @@ URL のルールはツールごとに異なります。[ツールガイド](/ja/
 </Accordion>
 
 ## 500、502、503、504、524
+
+原文に `thinking.type.enabled` が非対応とある場合や `maximum allowed number of output tokens` がある場合は、[パラメーターエラー対照表](#param-errors)に従って修正し、短いリクエストで確認します。
 
 エラーを保存し、10～30 秒後に一度試します。続くならサポートへ。`not implemented` は最初の項目で確認します。
 
