@@ -62,3 +62,5 @@ test('triggers, quality gates, check name and deployment boundary stay intact', 
   ]) assert.ok(workflow.includes(gate), gate);
   assert.doesNotMatch(workflow, /continue-on-error:|contents: write|pull_request_target:|workflow_dispatch:|\bgit push\b/);
 });
+
+// Isolated PR concurrency acceptance: a, revision 1.
