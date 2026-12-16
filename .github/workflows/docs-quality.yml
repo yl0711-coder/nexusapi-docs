@@ -27,13 +27,22 @@ on:
 permissions:
   contents: read
 
+# Supersede only first-attempt runs for the same PR. Keep reruns and main
+# pushes isolated by run ID; never group all contributors under dev or main.
+concurrency:
+  group: docs-quality-${{ github.event_name == 'pull_request' && github.run_attempt == '1' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.run_attempt == '1' }}
+
 jobs:
   validate:
     name: Validate documentation
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -43,7 +52,7 @@ jobs:
       - name: Validate routes, locales, frontmatter, and internal links
         run: |
           node scripts/check-docs.mjs
-          node --test scripts/check-docs.test.mjs scripts/check-links.test.mjs scripts/model-protocols.test.mjs scripts/rc48-customer-guides.test.mjs scripts/customer-journeys.test.mjs scripts/screenshots.test.mjs
+          node --test "scripts/*.test.mjs"
           node scripts/check-links.mjs
           node --check brand-link.js
 

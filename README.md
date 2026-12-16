@@ -78,7 +78,7 @@ Mintlify CLI 固定为已验证的 `4.2.1141`。升级 CLI 前重新运行本地
 完整链接验收（先启动本地预览；会访问外部官网，但不会执行安装脚本或调用模型）：
 
 ~~~bash
-node --test scripts/check-docs.test.mjs scripts/check-links.test.mjs scripts/model-protocols.test.mjs scripts/rc48-customer-guides.test.mjs scripts/customer-journeys.test.mjs scripts/screenshots.test.mjs
+node --test "scripts/*.test.mjs"
 node scripts/check-links.mjs --preview http://localhost:3000 --external --report /tmp/nexusapi-doc-links.json
 ~~~
 
@@ -98,6 +98,10 @@ node scripts/check-links.mjs --preview http://localhost:3000 --external --report
 8. 检查品牌脚本语法，并运行 Mintlify 官方严格校验与构建。品牌脚本或样式变更也会触发此工作流。
 
 工作流会在推送 `main` 和创建/更新 Pull Request 时运行。若要让不通过的检查**无法合并**，需要在 GitHub 仓库的 **Settings → Branches → Add branch protection rule** 中为 `main` 勾选 **Require a pull request before merging** 与 **Require status checks to pass before merging**，并选择 `Validate documentation`。
+
+同一 PR 连续更新时，只保留最新一轮首次自动检查，取消仍在运行或排队的旧检查；不同 PR、手动重跑和每次 `main` 推送相互隔离。检查任务上限为 20 分钟，仍执行全部 `scripts/*.test.mjs`、链接检查和固定版本 Mintlify 的严格校验与构建。取消旧检查不代表检查通过，审核时以最新提交结果为准。
+
+开发方式不变：日常提交和推送 `dev`，由负责人审核后合并到 `main`，再由 Mintlify 自动部署。此工作流只做质量检查，不代替负责人审核，也不管理 Mintlify 部署；直接推送 `dev` 仍不触发本工作流。
 
 ## 部署到 Mintlify
 
